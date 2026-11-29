@@ -4,3 +4,10 @@
 
 - [Presentazione e accesso all'app](https://carlo6666.github.io/Gym-training/wellness/)
 - [Web app](https://carlo6666.github.io/Gym-training/)
+
+## Guide in cinque lingue
+- [IT](https://carlo6666.github.io/Gym-training/wellness/guida/)
+- [EN](https://carlo6666.github.io/Gym-training/wellness/guida/en/)
+- [FR](https://carlo6666.github.io/Gym-training/wellness/guida/fr/)
+- [ES](https://carlo6666.github.io/Gym-training/wellness/guida/es/)
+- [DE](https://carlo6666.github.io/Gym-training/wellness/guida/de/)
