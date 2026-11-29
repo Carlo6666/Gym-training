@@ -2,6 +2,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const EXERCISE_ID = 'lat_machine';
 // database comune: nel repository è due cartelle sopra; nelle copie di anteprima è accanto alla pagina
@@ -9,15 +13,15 @@ const DB_BASES = [new URL('../../kore-science/', import.meta.url), new URL('./ko
 const PREF_KEY = 'kore_avatar_pref';
 const $ = s => document.querySelector(s);
 const ROLE = {
-  motore_principale: { label: 'Principale', color: 0xd4af63, css: 'var(--gold)' },
-  sinergico: { label: 'Assistenza', color: 0xc27a45, css: 'var(--syn)' },
-  stabilizzatore: { label: 'Stabilizzazione', color: 0x7d97ad, css: 'var(--stab)' },
+  motore_principale: { label: 'Principale', color: 0xff4a26, css: 'var(--prim)' },
+  sinergico: { label: 'Assistenza', color: 0xff9a4d, css: 'var(--syn)' },
+  stabilizzatore: { label: 'Stabilizzazione', color: 0x5fd4ee, css: 'var(--stab)' },
   altro: { label: 'Non evidenziato', color: 0x6b4440, css: 'var(--neutral)' },
 };
 
 const state = {
   playing: !matchMedia('(prefers-reduced-motion: reduce)').matches,
-  speed: 1, time: 0, duration: 4.4, mode: 'combined', avatar: 'both',
+  speed: 1, time: 0, duration: 4.4, mode: 'studio', avatar: 'both',
   highlight: true, joints: true, path: true, low: false,
   op: { skin: 0.14, muscle: 0.62, bone: 1, machine: 1 },
   group: {},         // id → 'visible' | 'transparent' | 'hidden'
@@ -48,7 +52,7 @@ function hasWebGL() {
 }
 
 const canvas = $('#c');
-let renderer, scene, camera, controls;
+let renderer, scene, camera, controls, composer;
 const loaded = {};   // id → { root, mixer, action, mats, groups }
 const loader = new GLTFLoader();
 
@@ -56,18 +60,30 @@ function initGL() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: !state.low, alpha: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(state.low ? 1 : Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050506);
+  scene.fog = new THREE.Fog(0x050506, 5, 11);
   camera = new THREE.PerspectiveCamera(38, 1, 0.05, 30);
   controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 8;
   controls.listenToKeyEvents(canvas);
-  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x1a1410, 1.25));
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(2.5, 4, 3); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xd4af63, 0.9); rim.position.set(-3, 2.5, -2); scene.add(rim);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48), new THREE.MeshStandardMaterial({ color: 0x0f0f10, roughness: 1 }));
+  // luce da studio: occhio di bue dall'alto, riempimento morbido, controluce freddo
+  scene.add(new THREE.HemisphereLight(0xe8ecf2, 0x060606, 0.55));
+  const spot = new THREE.SpotLight(0xffffff, 32, 12, Math.PI / 5.5, 0.55, 1.6); spot.position.set(0.6, 5.2, 1.8); spot.target.position.set(0, 1, -0.3);
+  scene.add(spot, spot.target);
+  const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(2.5, 3, 3.5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbfd8ff, 1.4); rim.position.set(-3, 2.8, -2.5); scene.add(rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.22, metalness: 0.65 }));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
-  const ring = new THREE.Mesh(new THREE.RingGeometry(1.95, 1.965, 96), new THREE.MeshBasicMaterial({ color: 0xd4af63, transparent: true, opacity: 0.35 }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.95, 1.962, 96), new THREE.MeshBasicMaterial({ color: 0xd4af63, transparent: true, opacity: 0.22 }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002; scene.add(ring);
+  if (!state.low) {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.75, 0.55, 0.62));
+    composer.addPass(new OutputPass());
+  }
   addEventListener('resize', resize); resize();
   setView('three');
 }
@@ -75,6 +91,7 @@ function initGL() {
 function resize() {
   const r = canvas.getBoundingClientRect();
   renderer.setSize(r.width, r.height, false);
+  if (composer) composer.setSize(r.width, r.height);
   camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix();
 }
 
@@ -92,12 +109,16 @@ function setView(v) {
 function makeMats() {
   const std = (c, extra = {}) => (state.low ? new THREE.MeshLambertMaterial({ color: c, ...extra }) : new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...extra }));
   const mats = {
-    skin: std(0xcbb7a2, { transparent: true, depthWrite: false }),
+    skin: std(0xd6d7da, { transparent: true, depthWrite: false, roughness: 0.62 }),
     bone: std(0xe8dfcf), joint: new THREE.MeshBasicMaterial({ color: 0xd4af63 }), path: new THREE.MeshBasicMaterial({ color: 0xd4af63, transparent: true, opacity: 0.8 }),
     muscle: {},
   };
   for (const [k, r] of Object.entries(ROLE)) mats.muscle[k] = std(r.color, { transparent: true, emissive: k === 'motore_principale' ? 0x3a2a08 : 0x000000 });
   mats.muscleFaded = std(0x8a4a40, { transparent: true });
+  // vista studio: i muscoli coinvolti "accesi" attraverso la pelle, come una radiografia luminosa
+  mats.glow = {};
+  for (const [k, r] of Object.entries(ROLE)) mats.glow[k] = new THREE.MeshBasicMaterial({ color: r.color, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false });
+  mats.pathStudio = new THREE.MeshBasicMaterial({ color: 0x5fd4ee, transparent: true, opacity: 0.9 });
   return mats;
 }
 
@@ -118,7 +139,12 @@ function prepare(gltf, id) {
     else if (k === 'path') o.material = mats.path;
     else if (k === 'machine') {
       const src = o.material;
-      if (!machineMats.has(src)) { const m = src.clone(); m.transparent = true; machineMats.set(src, m); }
+      if (!machineMats.has(src)) {
+        const m = src.clone(); m.transparent = true;
+        const look = { frame: [0x0e0e10, 0.32, 0.55], steel: [0xd9dde2, 0.12, 1.0], pad: [0x09090a, 0.55, 0.05], plate: [0x141416, 0.35, 0.5], cable: [0x2b2b2e, 0.4, 0.6] }[src.name];
+        if (look && m.color) { m.color.setHex(look[0]); m.roughness = look[1]; m.metalness = look[2]; }
+        machineMats.set(src, m);
+      }
       o.material = machineMats.get(src);
     }
   });
@@ -156,25 +182,36 @@ async function showAvatars() {
 
 function applyLook() {
   const m = state.mode;
+  const studio = m === 'studio';
   const lay = {
+    studio: { skin: 1 / Math.max(0.01, state.op.skin), muscle: 1, bone: 0 },
     muscles: { skin: 1, muscle: 1, bone: 0.25 },
     bones: { skin: 0.6, muscle: 0, bone: 1 },
     combined: { skin: 1, muscle: 1, bone: 1 },
   }[m];
   for (const L of Object.values(loaded)) {
-    L.mats.skin.opacity = state.op.skin * lay.skin; L.mats.skin.visible = L.mats.skin.opacity > 0.01;
+    L.mats.skin.opacity = Math.min(1, state.op.skin * lay.skin); L.mats.skin.visible = L.mats.skin.opacity > 0.01;
+    L.mats.skin.transparent = L.mats.skin.opacity < 0.99; L.mats.skin.depthWrite = !L.mats.skin.transparent;
+    L.mats.skin.color.setHex(studio ? 0x9fa2a8 : 0xcbb7a2);
     const bo = state.op.bone * lay.bone;
     L.mats.bone.transparent = bo < 0.99; L.mats.bone.opacity = bo; L.mats.bone.visible = bo > 0.01;
     for (const mm of L.machineMats) { mm.opacity = state.op.machine; mm.depthWrite = state.op.machine > 0.95; mm.visible = state.op.machine > 0.01; }
     L.root.traverse(o => {
-      if (o.userData.kind === 'joint') o.visible = state.joints;
-      if (o.userData.kind === 'path') o.visible = state.path;
+      if (o.userData.kind === 'joint') o.visible = state.joints && !studio;
+      if (o.userData.kind === 'path') { o.visible = state.path; o.material = studio ? L.mats.pathStudio : L.mats.path; }
     });
     const base = state.op.muscle * lay.muscle * (m === 'muscles' ? 1.45 : 1);
     for (const [g, list] of Object.entries(L.groups)) {
       const role = state.roles[g] || 'altro';
       const st = state.group[g] || 'visible';
       let mat;
+      if (studio) {
+        mat = L.mats.glow[role === 'altro' ? 'altro' : role].clone();
+        mat.opacity = ['altro', 'stabilizzatore'].includes(role) || !state.highlight ? 0 : (role === 'motore_principale' ? 0.42 : 0.2) * Math.min(1, state.op.muscle / 0.62);
+        if (st === 'transparent') mat.opacity *= 0.25;
+        for (const o of list) { o.material = mat; o.renderOrder = 10; o.visible = st !== 'hidden' && mat.opacity > 0.01; }
+        continue;
+      }
       if (state.highlight) {
         mat = L.mats.muscle[role].clone();
         const k = role === 'altro' ? 0.45 : 1;
@@ -182,7 +219,7 @@ function applyLook() {
       } else { mat = L.mats.muscleFaded.clone(); mat.opacity = Math.min(1, base); }
       if (st === 'transparent') mat.opacity *= 0.18;
       mat.depthWrite = mat.opacity > 0.9;
-      for (const o of list) { if (o.material && o.material !== mat && o.material.dispose) o.material.dispose(); o.material = mat; o.visible = st !== 'hidden' && mat.opacity > 0.01; }
+      for (const o of list) { if (o.material && o.material !== mat && o.material.dispose) o.material.dispose(); o.material = mat; o.renderOrder = 0; o.visible = st !== 'hidden' && mat.opacity > 0.01; }
     }
   }
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
@@ -312,7 +349,7 @@ function frame(now) {
   acc = 0;
   for (const L of Object.values(loaded)) L.mixer.setTime(state.time);
   $("#scrub").value = Math.round((state.time / state.duration) * 1000);
-  controls.update(); renderer.render(scene, camera); hud();
+  controls.update(); if (composer) composer.render(); else renderer.render(scene, camera); hud();
   requestAnimationFrame(frame);
 }
 

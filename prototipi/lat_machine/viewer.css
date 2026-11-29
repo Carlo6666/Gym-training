@@ -1,7 +1,7 @@
 :root {
 [hidden] { display: none !important; }
   --bg: #0a0a0b; --panel: #121214; --line: #2a2620; --text: #ece6da; --muted: #9b9386;
-  --gold: #d4af63; --gold-soft: #b8975a; --syn: #c27a45; --stab: #7d97ad; --neutral: #6b4440;
+  --gold: #d4af63; --gold-soft: #b8975a; --prim: #ff4a26; --syn: #ff9a4d; --stab: #5fd4ee; --neutral: #6b4440;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -15,7 +15,7 @@ button.primary { background: var(--gold); color: #111; border-color: var(--gold)
 .title { text-align: right; }
 .title h1 { font-size: 17px; margin: 0; font-weight: 600; }
 .badge { font-size: 11px; color: var(--gold); border: 1px solid var(--gold-soft); border-radius: 99px; padding: 1px 8px; }
-#stage { position: relative; height: min(68vh, 640px); min-height: 360px; background: radial-gradient(ellipse at 50% 40%, #1b1813 0%, #0a0a0b 70%); }
+#stage { position: relative; height: min(68vh, 640px); min-height: 360px; background: #050506; }
 #c { width: 100%; height: 100%; display: block; touch-action: none; }
 .overlay { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
 .hud { position: absolute; left: 12px; top: 10px; font-size: 12.5px; pointer-events: none; text-shadow: 0 1px 2px #000; }
