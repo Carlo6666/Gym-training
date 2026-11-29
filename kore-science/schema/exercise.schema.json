@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KORE esercizio scientifico",
+  "type": "object",
+  "required": [
+    "id",
+    "nome",
+    "anatomia",
+    "biomeccanica",
+    "riferimenti",
+    "limiti_evidenze",
+    "revisione"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Identico all'id dell'app: non cambiarlo mai"
+    },
+    "nome": {
+      "type": "string"
+    },
+    "app": {
+      "type": "object",
+      "description": "Campi già presenti nell'app (muscolo, categoria, attrezzatura)"
+    },
+    "anatomia": {
+      "type": "object",
+      "properties": {
+        "strutture": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "articolazioni": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "movimento"
+            ]
+          }
+        },
+        "gruppi_muscolari": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "ruolo"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "ruolo": {
+                "enum": [
+                  "motore_principale",
+                  "sinergico",
+                  "stabilizzatore"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "nota_ruoli": {
+          "type": "string"
+        }
+      }
+    },
+    "biomeccanica": {
+      "type": "string"
+    },
+    "varianti": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "attrezzature": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sicurezza_educativa": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "riferimenti": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ref_id",
+          "claim_id",
+          "tipo_evidenza",
+          "directness",
+          "cosa_supporta"
+        ],
+        "properties": {
+          "ref_id": {
+            "type": "string",
+            "description": "Chiave in references.json (PMID o DOI)"
+          },
+          "tipo_evidenza": {
+            "enum": [
+              "anatomia",
+              "emg",
+              "forza",
+              "cinematica",
+              "stima_modellistica",
+              "esito_longitudinale",
+              "revisione_sistematica",
+              "metodologia",
+              "sicurezza"
+            ]
+          },
+          "cosa_supporta": {
+            "type": "string"
+          },
+          "claim_id": {
+            "type": "string"
+          },
+          "directness": {
+            "type": "string",
+            "description": "Quanto la fonte è diretta rispetto alla singola affermazione (diretta, indiretta, contesto, cautela)"
+          }
+        }
+      }
+    },
+    "limiti_evidenze": {
+      "type": "string"
+    },
+    "animazione": {
+      "type": "object"
+    },
+    "revisione": {
+      "type": "object",
+      "required": [
+        "stato"
+      ],
+      "properties": {
+        "stato": {
+          "enum": [
+            "non_iniziata",
+            "bozza_tecnica",
+            "in_revisione",
+            "approvata",
+            "da_aggiornare"
+          ]
+        },
+        "data": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revisore": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "variant_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "piani_movimento": {
+      "type": "array"
+    },
+    "public_summary": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Solo sintesi originali approvate"
+    },
+    "age_safety_policy": {
+      "type": "string"
+    }
+  }
+}

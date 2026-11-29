@@ -1,0 +1,150 @@
+{
+  "versione_schema": 1,
+  "fonte_anatomica": "K01 (anatomia generale), da verificare da un professionista",
+  "nota": "Azioni descritte in modo qualitativo e semplificato.",
+  "muscoli": {
+    "grande_dorsale": {
+      "nome": "Grande dorsale",
+      "azione": "Adduce, estende e ruota internamente l'omero."
+    },
+    "grande_rotondo": {
+      "nome": "Grande rotondo",
+      "azione": "Collabora con il grande dorsale nell'adduzione e nell'estensione dell'omero."
+    },
+    "grande_pettorale_sternocostale": {
+      "nome": "Grande pettorale, parte sternocostale",
+      "azione": "Porta in basso l'omero dalla posizione sopra la testa."
+    },
+    "grande_pettorale_clavicolare": {
+      "nome": "Grande pettorale, parte clavicolare",
+      "azione": "Flette e adduce l'omero."
+    },
+    "bicipite_brachiale": {
+      "nome": "Bicipite brachiale",
+      "azione": "Flette il gomito e supina l'avambraccio."
+    },
+    "brachiale": {
+      "nome": "Brachiale",
+      "azione": "Flette il gomito in ogni posizione dell'avambraccio."
+    },
+    "brachioradiale": {
+      "nome": "Brachioradiale",
+      "azione": "Flette il gomito, soprattutto con presa neutra o prona."
+    },
+    "flessori_avambraccio": {
+      "nome": "Flessori di polso e dita",
+      "azione": "Mantengono la presa sulla barra."
+    },
+    "tricipite_brachiale": {
+      "nome": "Tricipite brachiale",
+      "azione": "Estende il gomito."
+    },
+    "deltoide_anteriore": {
+      "nome": "Deltoide anteriore",
+      "azione": "Flette l'omero."
+    },
+    "deltoide_medio": {
+      "nome": "Deltoide medio",
+      "azione": "Abduce l'omero."
+    },
+    "deltoide_posteriore": {
+      "nome": "Deltoide posteriore",
+      "azione": "Estende l'omero e lo porta indietro."
+    },
+    "infraspinato": {
+      "nome": "Infraspinato",
+      "azione": "Ruota esternamente l'omero e stabilizza la spalla."
+    },
+    "romboidi": {
+      "nome": "Romboidi",
+      "azione": "Avvicinano la scapola alla colonna e la ruotano verso il basso."
+    },
+    "trapezio_superiore": {
+      "nome": "Trapezio superiore",
+      "azione": "Eleva la scapola."
+    },
+    "trapezio_medio_inferiore": {
+      "nome": "Trapezio medio e inferiore",
+      "azione": "Avvicinano e abbassano la scapola."
+    },
+    "erettori_spinali": {
+      "nome": "Erettori spinali",
+      "azione": "Stabilizzano ed estendono la colonna."
+    },
+    "retto_addome": {
+      "nome": "Retto dell'addome",
+      "azione": "Stabilizza il tronco e flette la colonna."
+    },
+    "obliqui": {
+      "nome": "Obliqui dell'addome",
+      "azione": "Stabilizzano e ruotano il tronco."
+    },
+    "gluteo_massimo": {
+      "nome": "Grande gluteo",
+      "azione": "Estende l'anca."
+    },
+    "quadricipite": {
+      "nome": "Quadricipite",
+      "azione": "Estende il ginocchio."
+    },
+    "femorali": {
+      "nome": "Muscoli posteriori della coscia",
+      "azione": "Flettono il ginocchio ed estendono l'anca."
+    },
+    "gastrocnemio": {
+      "nome": "Gastrocnemio",
+      "azione": "Flette plantarmente la caviglia."
+    },
+    "tibiale_anteriore": {
+      "nome": "Tibiale anteriore",
+      "azione": "Flette dorsalmente la caviglia."
+    }
+  },
+  "ossa": {
+    "colonna_vertebrale": {
+      "nome": "Colonna vertebrale"
+    },
+    "gabbia_toracica": {
+      "nome": "Gabbia toracica"
+    },
+    "bacino": {
+      "nome": "Bacino"
+    },
+    "cranio": {
+      "nome": "Cranio"
+    },
+    "clavicola": {
+      "nome": "Clavicola"
+    },
+    "scapola": {
+      "nome": "Scapola"
+    },
+    "omero": {
+      "nome": "Omero"
+    },
+    "ulna": {
+      "nome": "Ulna"
+    },
+    "radio": {
+      "nome": "Radio"
+    },
+    "mano": {
+      "nome": "Mano"
+    },
+    "femore": {
+      "nome": "Femore"
+    },
+    "tibia": {
+      "nome": "Tibia"
+    },
+    "fibula": {
+      "nome": "Fibula"
+    },
+    "rotula": {
+      "nome": "Rotula"
+    },
+    "piede": {
+      "nome": "Piede"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "kore-lat-machine-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Prototipo KORE lat_machine: genera i modelli GLB originali e prepara il visualizzatore",
+  "scripts": {
+    "build": "node tools/build-glb.mjs && node tools/vendor.mjs"
+  },
+  "devDependencies": {
+    "three": "0.169.0"
+  }
+}

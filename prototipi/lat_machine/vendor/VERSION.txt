@@ -1,0 +1,1 @@
+three.js 0.169.0 (MIT) — copiato da node_modules con tools/vendor.mjs

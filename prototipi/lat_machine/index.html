@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>KORE · Lat machine avanti · prototipo</title>
+<link rel="stylesheet" href="viewer.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">KORE</span><span class="sub">Secret Luxury Wellness</span></div>
+  <div class="title"><h1>Lat machine avanti</h1><span class="badge">Prototipo da approvare</span></div>
+</header>
+
+<main id="stage" aria-label="Dimostrazione tridimensionale della lat machine avanti">
+  <canvas id="c" tabindex="0" aria-label="Scena 3D: trascina per ruotare, pizzica o usa la rotella per lo zoom"></canvas>
+  <div id="loading" class="overlay" role="status">Caricamento dei modelli…</div>
+  <div id="info" class="info" hidden aria-live="polite"></div>
+  <div class="hud" aria-live="off">
+    <div id="phase">Fase: —</div>
+    <div id="angles" class="muted"></div>
+    <div id="sync" class="muted"></div>
+  </div>
+  <div class="views" role="group" aria-label="Viste">
+    <button data-view="front">Frontale</button>
+    <button data-view="side">Laterale</button>
+    <button data-view="back">Posteriore</button>
+    <button data-view="three">3/4</button>
+  </div>
+</main>
+
+<section class="panel" aria-label="Controlli">
+  <div class="row play">
+    <button id="play" class="primary" aria-pressed="true">Pausa</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Posizione nella ripetizione">
+    <div class="seg" role="group" aria-label="Velocità">
+      <button data-speed="0.25">0,25×</button><button data-speed="0.5">0,5×</button><button data-speed="1" class="on">1×</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <span class="lbl">Avatar</span>
+    <div class="seg" role="group" aria-label="Avatar (preferenza facoltativa, salvata solo su questo dispositivo)">
+      <button data-avatar="f">Donna</button><button data-avatar="m">Uomo</button><button data-avatar="both">Entrambi</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <span class="lbl">Vista</span>
+    <div class="seg" role="group" aria-label="Livello anatomico">
+      <button data-mode="muscles">Muscoli</button><button data-mode="bones">Scheletro</button><button data-mode="combined" class="on">Combinata</button>
+    </div>
+  </div>
+
+  <div class="row toggles">
+    <label><input type="checkbox" id="tHighlight" checked> Evidenzia muscoli coinvolti</label>
+    <label><input type="checkbox" id="tJoints" checked> Articolazioni</label>
+    <label><input type="checkbox" id="tPath" checked> Traiettoria</label>
+    <label><input type="checkbox" id="tLow"> Modalità leggera</label>
+  </div>
+
+  <details>
+    <summary>Trasparenza dei livelli</summary>
+    <div class="sliders">
+      <label>Pelle <input type="range" id="oSkin" min="0" max="100" value="14"></label>
+      <label>Muscoli <input type="range" id="oMuscle" min="0" max="100" value="62"></label>
+      <label>Ossa <input type="range" id="oBone" min="0" max="100" value="100"></label>
+      <label>Macchinario <input type="range" id="oMachine" min="0" max="100" value="100"></label>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Muscoli e ruoli (qualitativi)</summary>
+    <p class="note">Ruoli dall'anatomia funzionale: <b>non</b> sono percentuali di attivazione né misure elettromiografiche. Tocca un nome per renderlo trasparente o nasconderlo; tocca un muscolo nella scena per la descrizione.</p>
+    <ul id="legend" class="legend"></ul>
+  </details>
+
+  <details>
+    <summary>Alternativa senza animazione</summary>
+    <div id="fallback" class="fallback"></div>
+  </details>
+
+  <details>
+    <summary>Note scientifiche e limiti</summary>
+    <div id="science" class="science"></div>
+  </details>
+
+  <p class="foot">Prototipo dimostrativo interno, non pubblicato. Modelli e macchinario originali KORE generati da codice; illustrazione didattica, non istruzioni di regolazione né analisi individuale. Tutto funziona sul dispositivo: nessun dato viene inviato.</p>
+</section>
+
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

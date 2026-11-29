@@ -1,0 +1,19 @@
+{
+  "nota": "Query del protocollo v0.1 più query specifiche per il prototipo lat_machine. Ogni modifica va registrata nel changelog.",
+  "query": [
+    {"id": "biomeccanica", "term": "biomechanics[tiab] AND exercise[tiab]"},
+    {"id": "fisiologia_rs", "term": "exercise physiology AND systematic review[pt]"},
+    {"id": "sicurezza_rt", "term": "resistance training[mh] AND safety[tiab]"},
+    {"id": "apprendimento_motorio", "term": "motor learning[tiab] AND exercise[tiab]"},
+    {"id": "recupero", "term": "exercise[tiab] AND recovery[tiab]"},
+    {"id": "lat_machine", "term": "(lat pulldown[tiab] OR lat pull-down[tiab] OR latissimus dorsi[tiab]) AND (exercise[tiab] OR training[tiab])", "esercizi": ["lat_machine", "lat_stretta", "trazioni"]}
+  ],
+  "collegamenti_parole_chiave": {
+    "lat_machine": ["pulldown", "pull-down", "latissimus"],
+    "trazioni": ["pull-up", "chin-up"],
+    "squat": ["squat"],
+    "panca_piana": ["bench press"],
+    "stacco": ["deadlift"],
+    "hip_thrust": ["hip thrust"]
+  }
+}

@@ -1,0 +1,1671 @@
+{
+  "versione_schema": 1,
+  "aggiornato": "2026-11-29",
+  "stato_globale": "preliminare_non_pubblicabile",
+  "nota": "Database comune Android/iPhone. Gli identificativi coincidono con quelli dell'app (Exercises.kt, ios/data.js) e non vanno cambiati. Nessun contenuto è validato: serve la revisione professionale prima della pubblicazione.",
+  "esercizi": [
+    {
+      "id": "panca_piana",
+      "nome": "Panca piana bilanciere",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "BASE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "panca_inclinata_bil",
+      "nome": "Panca inclinata bilanciere",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "panca_inclinata_man",
+      "nome": "Panca inclinata manubri",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "panca_piana_man",
+      "nome": "Panca piana manubri",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "dip",
+      "nome": "Dip alle parallele",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "CORPO_LIBERO"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "chest_press",
+      "nome": "Chest press",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "croci_cavi",
+      "nome": "Croci ai cavi",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "pec_deck",
+      "nome": "Pectoral machine",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "croci_man",
+      "nome": "Croci su panca inclinata",
+      "app": {
+        "muscolo_principale": "PETTO",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "lat_machine",
+      "nome": "Lat machine avanti",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "BASE",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "articolazioni": [
+          {
+            "id": "glenomerale",
+            "movimento": "adduzione ed estensione dell'omero dalla posizione sopra la testa"
+          },
+          {
+            "id": "scapolotoracica",
+            "movimento": "depressione, rotazione verso il basso e retrazione della scapola"
+          },
+          {
+            "id": "gomito",
+            "movimento": "flessione"
+          },
+          {
+            "id": "radioulnare",
+            "movimento": "presa prona mantenuta (isometria)"
+          },
+          {
+            "id": "rachide_toracico",
+            "movimento": "stabilizzazione con lieve inclinazione del busto all'indietro"
+          },
+          {
+            "id": "anca_ginocchio",
+            "movimento": "statiche, cosce bloccate dal cuscino"
+          }
+        ],
+        "gruppi_muscolari": [
+          {
+            "id": "grande_dorsale",
+            "ruolo": "motore_principale"
+          },
+          {
+            "id": "grande_rotondo",
+            "ruolo": "motore_principale"
+          },
+          {
+            "id": "grande_pettorale_sternocostale",
+            "ruolo": "sinergico"
+          },
+          {
+            "id": "bicipite_brachiale",
+            "ruolo": "sinergico"
+          },
+          {
+            "id": "brachiale",
+            "ruolo": "sinergico"
+          },
+          {
+            "id": "brachioradiale",
+            "ruolo": "sinergico"
+          },
+          {
+            "id": "deltoide_posteriore",
+            "ruolo": "sinergico"
+          },
+          {
+            "id": "romboidi",
+            "ruolo": "sinergico"
+          },
+          {
+            "id": "trapezio_medio_inferiore",
+            "ruolo": "sinergico"
+          },
+          {
+            "id": "flessori_avambraccio",
+            "ruolo": "stabilizzatore"
+          },
+          {
+            "id": "erettori_spinali",
+            "ruolo": "stabilizzatore"
+          },
+          {
+            "id": "retto_addome",
+            "ruolo": "stabilizzatore"
+          }
+        ],
+        "strutture": [
+          "omero",
+          "scapola",
+          "clavicola",
+          "gabbia toracica",
+          "colonna vertebrale",
+          "bacino",
+          "radio",
+          "ulna"
+        ],
+        "nota_ruoli": "I ruoli sono qualitativi e derivano dall'anatomia funzionale (azioni articolari). Non sono percentuali di attivazione né misure elettromiografiche."
+      },
+      "biomeccanica": "Da seduti, con le cosce bloccate e le braccia distese sopra la testa, si porta la barra verso la parte alta del petto. Il movimento combina l'adduzione e l'estensione dell'omero con la depressione e la rotazione verso il basso della scapola, mentre il gomito si flette. Il carico scorre su un cavo e una carrucola: nel prototipo il pacco pesi sale della stessa distanza percorsa dalla barra (rapporto 1:1, ipotesi da verificare sul macchinario reale).",
+      "varianti": [
+        "presa larga prona (prototipo)",
+        "presa stretta neutra (vedi lat_stretta)",
+        "presa supina"
+      ],
+      "attrezzature": [
+        "lat machine a carrucola alta con pacco pesi",
+        "barra lunga con estremità inclinate"
+      ],
+      "sicurezza_educativa": [
+        "Regola il cuscino in modo che le cosce restino ferme senza schiacciarle.",
+        "Porta la barra davanti al viso verso la parte alta del petto; evita la versione dietro la nuca se non è indicata dal tuo professionista.",
+        "Controlla la risalita fino a braccia distese, senza farti tirare su dal peso.",
+        "Mantieni il busto stabile: una lieve inclinazione è normale, lo slancio no.",
+        "Interrompi se compare dolore alla spalla e chiedi a un professionista."
+      ],
+      "riferimenti": [
+        {
+          "ref_id": "K01",
+          "claim_id": "lat_machine.anatomia.ruoli",
+          "tipo_evidenza": "anatomia",
+          "directness": "indiretta",
+          "cosa_supporta": "Azioni dei muscoli coinvolti (anatomia generale)."
+        },
+        {
+          "ref_id": "K04",
+          "claim_id": "lat_machine.cinematica.spalla",
+          "tipo_evidenza": "cinematica",
+          "directness": "contesto",
+          "cosa_supporta": "Coordinazione gleno-omerale e scapolo-toracica in generale, non specifica della lat machine."
+        },
+        {
+          "ref_id": "K05",
+          "claim_id": "lat_machine.cinematica.variabilita",
+          "tipo_evidenza": "revisione_sistematica",
+          "directness": "contesto",
+          "cosa_supporta": "La cinematica scapolare varia tra le persone: nessun ritmo universale."
+        },
+        {
+          "ref_id": "K23",
+          "claim_id": "lat_machine.varianti.presa",
+          "tipo_evidenza": "emg",
+          "directness": "diretta_per_esiti_acuti",
+          "cosa_supporta": "Le varianti di presa modificano forza e attività elettrica acute; non dimostra adattamenti a lungo termine."
+        },
+        {
+          "ref_id": "K27",
+          "claim_id": "lat_machine.emg.grande_dorsale",
+          "tipo_evidenza": "emg",
+          "directness": "indiretta",
+          "cosa_supporta": "Contesto sull'attività EMG del grande dorsale; nessuna gerarchia tra esercizi."
+        },
+        {
+          "ref_id": "K02",
+          "claim_id": "metodo.emg.limiti",
+          "tipo_evidenza": "metodologia",
+          "directness": "cautela",
+          "cosa_supporta": "L'EMG non equivale a forza, crescita o sicurezza."
+        }
+      ],
+      "limiti_evidenze": "Fonti tutte in stato 'screened', non approvate. K23 e K27 riguardano misure acute ed EMG: non dimostrano che una presa sia superiore per crescita o forza a lungo termine. K04/K05 sono cinematica generale della spalla, non specifica della lat machine. I ruoli muscolari del prototipo sono qualitativi (anatomia funzionale) e non derivano da percentuali di attivazione.",
+      "animazione": {
+        "disponibile": true,
+        "stato": "prototipo_in_approvazione",
+        "file": "prototipi/lat_machine/"
+      },
+      "revisione": {
+        "stato": "bozza_tecnica",
+        "data": "2026-11-29",
+        "revisore": null,
+        "note": "Bozza tecnica per il prototipo. K23 e K27 vanno letti integralmente (priorità indicata nell'estensione bibliografica v0.3). Richiede revisore qualificato prima della pubblicazione."
+      },
+      "public_summary": null,
+      "age_safety_policy": "solo_adulti_fino_a_revisione",
+      "variant_id": "lat_machine.presa_larga_prona",
+      "piani_movimento": [
+        "frontale (adduzione dell'omero con presa larga)",
+        "sagittale (flessione del gomito)"
+      ]
+    },
+    {
+      "id": "trazioni",
+      "nome": "Trazioni alla sbarra",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "BASE",
+        "attrezzatura": "CORPO_LIBERO"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "stacco",
+      "nome": "Stacco da terra",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "BASE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "rematore_bil",
+      "nome": "Rematore bilanciere",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "rematore_man",
+      "nome": "Rematore manubrio",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "pulley",
+      "nome": "Pulley basso",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "lat_stretta",
+      "nome": "Lat machine presa stretta",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "pullover_cavo",
+      "nome": "Pullover al cavo",
+      "app": {
+        "muscolo_principale": "DORSO",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "military",
+      "nome": "Military press",
+      "app": {
+        "muscolo_principale": "SPALLE",
+        "categoria": "BASE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "lento_man",
+      "nome": "Lento manubri seduto",
+      "app": {
+        "muscolo_principale": "SPALLE",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "alzate_laterali",
+      "nome": "Alzate laterali manubri",
+      "app": {
+        "muscolo_principale": "SPALLE",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "alzate_cavo",
+      "nome": "Alzate laterali al cavo",
+      "app": {
+        "muscolo_principale": "SPALLE",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "alzate_post",
+      "nome": "Alzate posteriori",
+      "app": {
+        "muscolo_principale": "SPALLE",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "face_pull",
+      "nome": "Face pull",
+      "app": {
+        "muscolo_principale": "SPALLE",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "curl_bil",
+      "nome": "Curl bilanciere",
+      "app": {
+        "muscolo_principale": "BICIPITI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "curl_man",
+      "nome": "Curl manubri alternato",
+      "app": {
+        "muscolo_principale": "BICIPITI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "curl_inclinata",
+      "nome": "Curl su panca inclinata",
+      "app": {
+        "muscolo_principale": "BICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "curl_scott",
+      "nome": "Curl alla panca Scott",
+      "app": {
+        "muscolo_principale": "BICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "hammer",
+      "nome": "Hammer curl",
+      "app": {
+        "muscolo_principale": "BICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "curl_concentrato",
+      "nome": "Curl concentrato",
+      "app": {
+        "muscolo_principale": "BICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "panca_stretta",
+      "nome": "Panca presa stretta",
+      "app": {
+        "muscolo_principale": "TRICIPITI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "french_press",
+      "nome": "French press",
+      "app": {
+        "muscolo_principale": "TRICIPITI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "pushdown",
+      "nome": "Push down ai cavi",
+      "app": {
+        "muscolo_principale": "TRICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "estensioni_sopra",
+      "nome": "Estensioni sopra la testa al cavo",
+      "app": {
+        "muscolo_principale": "TRICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "squat",
+      "nome": "Squat bilanciere",
+      "app": {
+        "muscolo_principale": "QUADRICIPITI",
+        "categoria": "BASE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "pressa",
+      "nome": "Pressa 45°",
+      "app": {
+        "muscolo_principale": "QUADRICIPITI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "hack_squat",
+      "nome": "Hack squat",
+      "app": {
+        "muscolo_principale": "QUADRICIPITI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "affondi",
+      "nome": "Affondi con manubri",
+      "app": {
+        "muscolo_principale": "QUADRICIPITI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "MANUBRI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "leg_extension",
+      "nome": "Leg extension",
+      "app": {
+        "muscolo_principale": "QUADRICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "sissy",
+      "nome": "Sissy squat",
+      "app": {
+        "muscolo_principale": "QUADRICIPITI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CORPO_LIBERO"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "stacco_rumeno",
+      "nome": "Stacco rumeno",
+      "app": {
+        "muscolo_principale": "FEMORALI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "hip_thrust",
+      "nome": "Hip thrust",
+      "app": {
+        "muscolo_principale": "FEMORALI",
+        "categoria": "COMPLEMENTARE",
+        "attrezzatura": "BILANCIERE"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "leg_curl",
+      "nome": "Leg curl",
+      "app": {
+        "muscolo_principale": "FEMORALI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "calf_piedi",
+      "nome": "Calf in piedi",
+      "app": {
+        "muscolo_principale": "POLPACCI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "calf_seduto",
+      "nome": "Calf seduto",
+      "app": {
+        "muscolo_principale": "POLPACCI",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "MACCHINA"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "crunch_cavo",
+      "nome": "Crunch al cavo",
+      "app": {
+        "muscolo_principale": "ADDOME",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CAVI"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    },
+    {
+      "id": "leg_raise",
+      "nome": "Leg raise alla sbarra",
+      "app": {
+        "muscolo_principale": "ADDOME",
+        "categoria": "ISOLAMENTO",
+        "attrezzatura": "CORPO_LIBERO"
+      },
+      "anatomia": {
+        "strutture": [],
+        "articolazioni": [],
+        "gruppi_muscolari": []
+      },
+      "biomeccanica": "",
+      "varianti": [],
+      "attrezzature": [],
+      "sicurezza_educativa": [],
+      "riferimenti": [],
+      "limiti_evidenze": "",
+      "animazione": {
+        "disponibile": false
+      },
+      "revisione": {
+        "stato": "non_iniziata",
+        "data": null,
+        "revisore": null,
+        "note": ""
+      },
+      "variant_id": null,
+      "public_summary": null,
+      "age_safety_policy": "da_definire",
+      "piani_movimento": []
+    }
+  ]
+}
