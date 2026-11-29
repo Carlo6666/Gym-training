@@ -1,0 +1,6 @@
+# KORE — Secret Luxury Wellness
+
+> App di allenamento per Android e web app iPhone. Le funzionalità disponibili sono descritte nella pagina ufficiale.
+
+- [Presentazione e accesso all'app](https://carlo6666.github.io/Gym-training/wellness/)
+- [Web app](https://carlo6666.github.io/Gym-training/)
