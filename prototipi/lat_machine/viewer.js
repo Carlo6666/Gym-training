@@ -29,6 +29,7 @@ const state = {
 };
 try { const p = localStorage.getItem(PREF_KEY); if (p) state.avatar = p; } catch (e) { /* preferenza solo locale */ }
 if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) state.low = true;
+if (new URLSearchParams(location.search).has('hq')) state.low = false;
 
 // ------------------------------------------------------------ dati scientifici comuni
 async function loadData() {
@@ -69,7 +70,8 @@ function initGL() {
   controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 8;
   controls.listenToKeyEvents(canvas);
   // luce da studio: occhio di bue dall'alto, riempimento morbido, controluce freddo
-  scene.add(new THREE.HemisphereLight(0xe8ecf2, 0x060606, 0.55));
+  scene.add(new THREE.HemisphereLight(0xe8ecf2, 0x060606, 0.7));
+  const fill = new THREE.DirectionalLight(0xfff4e8, 0.5); fill.position.set(-1.5, 2.6, -3.6); scene.add(fill);
   const spot = new THREE.SpotLight(0xffffff, 32, 12, Math.PI / 5.5, 0.55, 1.6); spot.position.set(0.6, 5.2, 1.8); spot.target.position.set(0, 1, -0.3);
   scene.add(spot, spot.target);
   const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(2.5, 3, 3.5); scene.add(key);
@@ -81,7 +83,7 @@ function initGL() {
   if (!state.low) {
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.75, 0.55, 0.62));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.55, 0.5, 0.78));
     composer.addPass(new OutputPass());
   }
   addEventListener('resize', resize); resize();
@@ -107,7 +109,7 @@ function setView(v) {
 
 // ------------------------------------------------------------ materiali per livello e ruolo
 function makeMats() {
-  const std = (c, extra = {}) => (state.low ? new THREE.MeshLambertMaterial({ color: c, ...extra }) : new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, ...extra }));
+  const std = (c, { roughness, ...rest } = {}) => (state.low ? new THREE.MeshLambertMaterial({ color: c, ...rest }) : new THREE.MeshStandardMaterial({ color: c, roughness: roughness ?? 0.55, ...rest }));
   const mats = {
     skin: std(0xd6d7da, { transparent: true, depthWrite: false, roughness: 0.62 }),
     bone: std(0xe8dfcf), joint: new THREE.MeshBasicMaterial({ color: 0xd4af63 }), path: new THREE.MeshBasicMaterial({ color: 0xd4af63, transparent: true, opacity: 0.8 }),
@@ -122,16 +124,87 @@ function makeMats() {
   return mats;
 }
 
+// ------------------------------------------------------------ corpo continuo: colori per vertice secondo il ruolo
+function makeBodyMat() {
+  const opts = { vertexColors: true };
+  const m = state.low ? new THREE.MeshLambertMaterial(opts) : new THREE.MeshStandardMaterial({ ...opts, roughness: 0.5, metalness: 0.04 });
+  m.userData.glow = { value: 1.6 };
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uGlow = m.userData.glow;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float glow;\nvarying float vGlow;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = glow;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGlow;\nvarying float vGlow;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vGlow * uGlow;');
+  };
+  return m;
+}
+function prepBody(o) {
+  const g = o.geometry, n = g.attributes.position.count;
+  if (!g.attributes.normal) g.computeVertexNormals();
+  o.userData.mus = g.getAttribute('_muscle') || g.getAttribute('__muscle');
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute('glow', new THREE.BufferAttribute(new Float32Array(n), 1));
+  // vicini di ogni vertice (per sfumare i confini tra muscoli)
+  const idx = g.index.array, deg = new Uint32Array(n + 1);
+  for (let i = 0; i < idx.length; i++) deg[idx[i] + 1] += 2;
+  for (let i = 0; i < n; i++) deg[i + 1] += deg[i];
+  const nb = new Uint32Array(deg[n]), fill = deg.slice(0, n);
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) {
+    const a = idx[t + e], b = idx[t + (e + 1) % 3]; nb[fill[a]++] = b; nb[fill[b]++] = a;
+  }
+  o.userData.adj = { deg, nb };
+}
+const tmpC = new THREE.Color();
+function paintBody(L) {
+  const o = L.body; if (!o) return;
+  const studio = state.mode === 'studio';
+  const groups = o.userData.groups, mus = o.userData.mus, n = mus.count;
+  const per = groups.map(g => {
+    if (g === 'pantaloncini' || g === 'top') return [0x2a2a2f, 0];
+    if (g === 'scarpe') return [0x222226, 0];
+    const role = state.roles[g], st = state.group[g] || 'visible';
+    const base = g === 'corpo' || g === 'testa' || g === 'collo' ? 0x8e9197 : 0x9a9da3;
+    if (!studio) return [g === 'corpo' || g === 'testa' ? 0xcbb7a2 : 0xc4ae98, 0];
+    if (!state.highlight || st === 'hidden' || !role) return [base, 0];
+    const k = st === 'transparent' ? 0.3 : 1;
+    if (role === 'motore_principale') return [0xff4a22, 0.55 * k];
+    if (role === 'sinergico') return [0xff8f45, 0.2 * k];
+    return [base, 0];
+  });
+  const col = o.geometry.attributes.color.array, glow = o.geometry.attributes.glow.array;
+  for (let i = 0; i < n; i++) {
+    const [hex, gl] = per[mus.getX(i)]; tmpC.setHex(hex);
+    col[i * 3] = tmpC.r; col[i * 3 + 1] = tmpC.g; col[i * 3 + 2] = tmpC.b; glow[i] = gl;
+  }
+  // due passaggi di media sui vicini: bordi morbidi, come un muscolo che "si accende"
+  const { deg, nb } = o.userData.adj; const c2 = new Float32Array(col.length), g2 = new Float32Array(n);
+  for (let it = 0; it < 2; it++) {
+    for (let i = 0; i < n; i++) {
+      let r = col[i * 3], gg = col[i * 3 + 1], b = col[i * 3 + 2], w = glow[i], c = 1;
+      for (let j = deg[i]; j < deg[i + 1]; j++) { const v = nb[j]; r += col[v * 3]; gg += col[v * 3 + 1]; b += col[v * 3 + 2]; w += glow[v]; c++; }
+      c2[i * 3] = r / c; c2[i * 3 + 1] = gg / c; c2[i * 3 + 2] = b / c; g2[i] = w / c;
+    }
+    col.set(c2); glow.set(g2);
+  }
+  o.geometry.attributes.color.needsUpdate = true; o.geometry.attributes.glow.needsUpdate = true;
+  const m = o.material;
+  const op = studio ? 1 : Math.min(1, state.op.skin * 1.6);
+  m.opacity = op; m.transparent = op < 0.99; m.depthWrite = !m.transparent; m.visible = op > 0.01;
+  m.userData.glow.value = state.low ? 0.9 : 0.7;
+}
+
 function prepare(gltf, id) {
   const root = gltf.scene;
   const mats = makeMats();
   const groups = {};
   const machineMats = new Map();
+  let body = null;
   root.traverse(o => {
     if (!o.isMesh) return;
     const k = o.userData.kind || (o.name.startsWith('machine') ? 'machine' : '');
     o.userData.kind = k;
-    if (k === 'muscle') {
+    if (k === 'body') { body = o; o.material = makeBodyMat(); o.frustumCulled = false; }
+    else if (k === 'muscle') {
       const g = o.userData.group; (groups[g] = groups[g] || []).push(o);
     } else if (k === 'skin') o.material = mats.skin;
     else if (k === 'bone') o.material = mats.bone;
@@ -155,12 +228,31 @@ function prepare(gltf, id) {
   const bar = root.getObjectByName('machine_bar'), stack = root.getObjectByName('machine_stack_moving');
   mixer.setTime(0);
   const ref = { bar: bar.position.y, stack: stack.position.y };
-  return { root, mixer, action, mats, groups, machineMats: [...machineMats.values()], bar, stack, ref, id };
+  if (body) prepBody(body);
+  return { root, mixer, action, mats, groups, machineMats: [...machineMats.values()], bar, stack, ref, id, body };
 }
 
 async function ensure(id) {
   if (loaded[id]) return loaded[id];
-  const gltf = await loader.loadAsync(`models/kore_lat_machine_${id}.glb`);
+  let gltf;
+  const r = await fetch(`models/kore_lat_machine_${id}.glb`).catch(() => null);
+  if (r && r.ok) gltf = await loader.parseAsync(await r.arrayBuffer(), '');
+  else {
+    // copia di anteprima: il glTF arriva come JSON con il buffer in base64; lo ricompongo in GLB in memoria
+    // (così il caricatore non deve aprire URL data:, spesso bloccati dalle pagine protette)
+    const res = await fetch(`models/kore_lat_machine_${id}.gltf.json`);
+    if (!res.ok) throw new Error('modello non trovato (' + res.status + ')');
+    const json = await res.json();
+    const b64 = json.buffers[0].uri.split(',')[1]; delete json.buffers[0].uri;
+    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const enc = new TextEncoder().encode(JSON.stringify(json));
+    const jl = (enc.length + 3) & ~3, bl = (bin.length + 3) & ~3;
+    const glb = new Uint8Array(12 + 8 + jl + 8 + bl); const dv = new DataView(glb.buffer);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true);
+    dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true); glb.fill(0x20, 20, 20 + jl); glb.set(enc, 20);
+    dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); glb.set(bin, 28 + jl);
+    gltf = await loader.parseAsync(glb.buffer, '');
+  }
   loaded[id] = prepare(gltf, id);
   return loaded[id];
 }
@@ -196,6 +288,7 @@ function applyLook() {
     const bo = state.op.bone * lay.bone;
     L.mats.bone.transparent = bo < 0.99; L.mats.bone.opacity = bo; L.mats.bone.visible = bo > 0.01;
     for (const mm of L.machineMats) { mm.opacity = state.op.machine; mm.depthWrite = state.op.machine > 0.95; mm.visible = state.op.machine > 0.01; }
+    paintBody(L);
     L.root.traverse(o => {
       if (o.userData.kind === 'joint') o.visible = state.joints && !studio;
       if (o.userData.kind === 'path') { o.visible = state.path; o.material = studio ? L.mats.pathStudio : L.mats.path; }
@@ -209,7 +302,8 @@ function applyLook() {
         mat = L.mats.glow[role === 'altro' ? 'altro' : role].clone();
         mat.opacity = ['altro', 'stabilizzatore'].includes(role) || !state.highlight ? 0 : (role === 'motore_principale' ? 0.42 : 0.2) * Math.min(1, state.op.muscle / 0.62);
         if (st === 'transparent') mat.opacity *= 0.25;
-        for (const o of list) { o.material = mat; o.renderOrder = 10; o.visible = st !== 'hidden' && mat.opacity > 0.01; }
+        // con il corpo continuo i muscoli sono già colorati sulla superficie
+        for (const o of list) { o.material = mat; o.renderOrder = 10; o.visible = !L.body && st !== 'hidden' && mat.opacity > 0.01; }
         continue;
       }
       if (state.highlight) {
@@ -304,13 +398,18 @@ canvas.addEventListener('pointerup', e => {
   const r = canvas.getBoundingClientRect();
   ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
   const hits = ray.intersectObjects(Object.values(loaded).filter(L => L.root.parent).map(L => L.root), true)
-    .filter(h => h.object.visible && h.object.material.visible && h.object.material.opacity > 0.05 && ['muscle', 'bone', 'joint', 'machine'].includes(h.object.userData.kind));
+    .filter(h => h.object.visible && h.object.material.visible && h.object.material.opacity > 0.05 && ['muscle', 'bone', 'joint', 'machine', 'body'].includes(h.object.userData.kind));
   const box = $('#info');
   if (!hits.length) { box.hidden = true; return; }
-  const o = hits[0].object, k = o.userData.kind;
+  const o = hits[0].object; let k = o.userData.kind, bodyG = null;
+  if (k === 'body') {
+    const gs = o.userData.groups, f = hits[0].face; bodyG = gs[o.userData.mus.getX(f.a)];
+    k = state.anatomy?.muscoli?.[bodyG] ? 'muscle' : 'surface';
+  }
   let html = '';
+  if (k === 'surface') { box.hidden = true; return; }
   if (k === 'muscle') {
-    const g = o.userData.group, role = state.roles[g] || 'altro', a = state.anatomy?.muscoli?.[g];
+    const g = bodyG || o.userData.group, role = state.roles[g] || 'altro', a = state.anatomy?.muscoli?.[g];
     html = `<b>${nameOf(g)}</b> · ${ROLE[role].label}<br>${a ? a.azione : ''}<br><span class="muted">Ruolo qualitativo dall'anatomia funzionale, non misura di attivazione.</span>`;
   } else if (k === 'bone') {
     const s = o.userData.structure || ''; html = `<b>${state.anatomy?.ossa?.[s]?.nome || s}</b><br><span class="muted">Struttura scheletrica (stilizzata).</span>`;
@@ -364,7 +463,8 @@ function frame(now) {
   initGL();
   setPlaying(state.playing);
   if (!state.playing) state.time = 1.15;   // movimento ridotto: si parte fermi a metà trazione
-  await showAvatars(); setView('three');
-  window.__kore = { state, loaded, setView, applyLook, setTime: t => { state.time = t; } };
+  try { await showAvatars(); } catch (e) { $('#loading').hidden = false; $('#loading').textContent = 'Errore nel caricamento dei modelli: ' + e.message; return; }
+  setView('three');
+  window.__kore = { state, loaded, setView, applyLook, setTime: t => { state.time = t; }, get camera() { return camera; }, get controls() { return controls; } };
   requestAnimationFrame(frame);
 })();

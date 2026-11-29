@@ -10,6 +10,7 @@
 //   clip unica "lat_machine" (avatar + macchina sulla stessa timeline).
 
 import * as THREE from 'three';
+import { buildBodyPrimitives, polygonizeBody, annotate, boneWorld, SURFACE_GROUPS } from './body.js';
 
 export const GOLD = 0xd4af63;
 export const CYCLE = 4.4;          // secondi per ripetizione
@@ -68,6 +69,11 @@ export function computePose(b, p) {
   const hipC = V(0, d.hipY, d.hipZ);
   const W = v => v.clone().applyQuaternion(trunkQ).add(hipC);     // locale tronco → mondo
   const P = { d, trunkQ, hipC, p, sides: {} };
+  // la testa compensa in parte l'inclinazione del busto: sguardo verso la barra, collo naturale
+  P.headLocalQ = new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), -(lean - THREE.MathUtils.degToRad(6)));
+  P.headQ = trunkQ.clone().multiply(P.headLocalQ);
+  P.headPivotL = T(d, 0, 0.6, 0.01);
+  P.headPivot = W(P.headPivotL);
 
   for (const side of [1, -1]) {
     const S = {};
@@ -348,36 +354,16 @@ export function buildScene(bodyId) {
   const pub = mesh(new THREE.TorusGeometry(0.06 * d.xh, 0.011, 6, 18, Math.PI), MAT.bone, 'bone_pubis', { ...boneUD, structure: 'bacino' });
   pub.position.copy(TL(0, 0.03, -0.035)); pub.rotation.set(-Math.PI / 2 - 0.5, 0, 0); trunk.add(pub);
   // cranio e mandibola
+  const headRig = new THREE.Group(); headRig.name = 'bone_head_rig'; headRig.userData = { kind: 'rig' };
+  headRig.position.copy(P0.headPivotL); trunk.add(headRig);
+  animated.push({ node: headRig, update: P => { headRig.quaternion.copy(P.headLocalQ); } });
   const skull = mesh(new THREE.SphereGeometry(1, 24, 18), MAT.bone, 'bone_skull', { ...boneUD, structure: 'cranio' });
-  skull.scale.set(0.074 * d.s, 0.092 * d.s, 0.094 * d.s); skull.position.copy(TL(0, 0.71, -0.005)); trunk.add(skull);
+  skull.scale.set(0.074 * d.s, 0.092 * d.s, 0.094 * d.s); skull.position.copy(TL(0, 0.71, -0.005)).sub(P0.headPivotL); headRig.add(skull);
   const jaw = mesh(new THREE.SphereGeometry(1, 16, 10), MAT.bone, 'bone_jaw', { ...boneUD, structure: 'cranio' });
-  jaw.scale.set(0.05 * d.s, 0.03 * d.s, 0.05 * d.s); jaw.position.copy(TL(0, 0.645, -0.05)); trunk.add(jaw);
+  jaw.scale.set(0.05 * d.s, 0.03 * d.s, 0.05 * d.s); jaw.position.copy(TL(0, 0.645, -0.05)).sub(P0.headPivotL); headRig.add(jaw);
 
-  // --- pelle (involucro traslucido), parte del tronco
-  const skinUD = { kind: 'skin' };
-  const prof = [];
-  const sec = [[-0.06, b.hipW * 0.5 + 0.01], [0.0, b.hipW * 0.55 + 0.012], [0.08, b.hipW * 0.52], [0.16, b.waistW * 0.5 + 0.01], [0.24, b.waistW * 0.5 + 0.006],
-    [0.32, b.chestW * 0.5 + 0.02], [0.40, b.chestW * 0.5 + 0.03], [0.47, b.biac * 0.5 - 0.005], [0.52, b.biac * 0.42], [0.56, 0.06 * d.s], [0.6, 0.055 * d.s]];
-  for (const [y, r] of sec) prof.push(new THREE.Vector2(r, y * d.s));
-  const tg = new THREE.LatheGeometry(prof, 32); tg.scale(1, 1, (b.chestD / b.chestW) * 0.95);
-  const torsoSkin = mesh(tg, MAT.skin, 'skin_torso', skinUD); torsoSkin.position.copy(TL(0, 0, 0.0)); trunk.add(torsoSkin);
-  if (b.breast) {
-    for (const side of [1, -1]) {
-      const br = mesh(new THREE.SphereGeometry(1, 16, 12), MAT.skin, `skin_chest_${side > 0 ? 'dx' : 'sx'}`, skinUD);
-      br.scale.set(0.058 * d.s, 0.05 * d.s, 0.04 * d.s); br.position.copy(TL(0.055 * side, 0.375, -0.1)); trunk.add(br);
-    }
-  }
-  const head = mesh(new THREE.SphereGeometry(1, 24, 18), MAT.skin, 'skin_head', skinUD);
-  head.scale.set(0.082 * d.s, 0.112 * d.s, 0.1 * d.s); head.position.copy(TL(0, 0.70, -0.012)); trunk.add(head);
-  const neck = mesh(capsule(0.05 * d.s, 0.045 * d.s, 0.1 * d.s, 16), MAT.skin, 'skin_neck', skinUD);
-  neck.position.copy(TL(0, 0.55, 0.01)); trunk.add(neck);
-  // tratti del viso essenziali (naso, orecchie) per orientamento, senza idealizzazione
-  const nose = mesh(new THREE.ConeGeometry(0.012 * d.s, 0.03 * d.s, 8), MAT.skin, 'skin_nose', skinUD);
-  nose.position.copy(TL(0, 0.69, -0.11)); nose.rotation.x = -Math.PI / 2 + 0.3; trunk.add(nose);
-  for (const side of [1, -1]) {
-    const ear = mesh(new THREE.SphereGeometry(1, 10, 8), MAT.skin, `skin_ear_${side > 0 ? 'dx' : 'sx'}`, skinUD);
-    ear.scale.set(0.01 * d.s, 0.03 * d.s, 0.02 * d.s); ear.position.copy(TL(0.08 * side, 0.70, 0.0)); trunk.add(ear);
-  }
+  // --- corpo continuo (pelle + muscoli superficiali), vedi body.js
+  buildBodyMesh(b, P0, root, animated);
 
   // --- segmenti degli arti (animati in coordinate mondo)
   const seg = (name, geo, mat, ud, getA, getB, getZ) => {
@@ -440,16 +426,6 @@ export function buildScene(bodyId) {
     pat.position.copy(P0.sides[side].knee).add(V(0, 0.01, -0.03)); root.add(pat);
     const footB = mesh(new THREE.BoxGeometry(0.06 * d.s, 0.035 * d.s, d.foot).translate(0, 0, 0), MAT.bone, `bone_foot_${sd}`, { ...boneUD, structure: 'piede' });
     footB.position.copy(vlerp(P0.sides[side].heel, P0.sides[side].toe, 0.5)).add(V(0, 0.012, 0)); root.add(footB);
-    // pelle degli arti
-    const r = b.limb;
-    seg(`skin_upperarm_${sd}`, capsule(0.047 * d.s * r, 0.038 * d.s * r, d.upper + 0.02, 14), MAT.skin, skinUD, P => S(P).shoulder.clone().add(V(0, 0.01, 0)), P => S(P).elbow, P => fr(P).f);
-    seg(`skin_forearm_${sd}`, capsule(0.038 * d.s * r, 0.026 * d.s * r, d.fore, 14), MAT.skin, skinUD, P => S(P).elbow, P => S(P).wrist, P => fr(P).f2);
-    seg(`skin_hand_${sd}`, new THREE.BoxGeometry(0.08 * d.s, d.grip + 0.02, 0.03 * d.s).translate(0, (d.grip + 0.02) / 2, 0), MAT.skin, skinUD, P => S(P).wrist, P => S(P).grip, P => fr(P).f2);
-    seg(`skin_deltoid_${sd}`, new THREE.SphereGeometry(1, 16, 12).scale(0.052 * d.s * r, 0.06 * d.s, 0.05 * d.s * r).translate(0, 0.02, 0), MAT.skin, skinUD, P => S(P).shoulder, P => S(P).elbow, P => fr(P).f);
-    seg(`skin_thigh_${sd}`, capsule((b.breast ? 0.085 : 0.078) * d.s, 0.055 * d.s, d.thigh + 0.04, 16), MAT.skin, skinUD, P => S(P).hip.clone().add(V(0, 0, 0.04)), P => S(P).knee, () => V(0, 1, 0));
-    seg(`skin_shank_${sd}`, capsule(0.052 * d.s, 0.032 * d.s, d.shank, 14), MAT.skin, skinUD, P => S(P).knee, P => S(P).ankle, () => V(0, 0, -1));
-    const fs = mesh(new THREE.BoxGeometry(0.09 * d.s, 0.06 * d.s, d.foot + 0.02), MAT.skin, `skin_foot_${sd}`, skinUD);
-    fs.position.copy(footB.position).add(V(0, 0.01, 0)); root.add(fs);
   }
 
   // --- articolazioni (marcatori) con nome anatomico
@@ -494,6 +470,53 @@ export function buildScene(bodyId) {
 
   buildMachine(b, root, animated, d);
   return { root, animated, body: b };
+}
+
+export const BODY_BONES = ['root', 'trunk', 'head', 'upperarm_dx', 'forearm_dx', 'hand_dx', 'thigh_dx', 'shank_dx', 'foot_dx', 'scap_dx', 'upperarm_sx', 'forearm_sx', 'hand_sx', 'thigh_sx', 'shank_sx', 'foot_sx', 'scap_sx'];
+export let BODY_RES = 250;
+export function setBodyRes(r) { BODY_RES = r; }
+
+function buildBodyMesh(b, P0start, root, animated) {
+  // posa di riferimento a metà movimento: la pelle si deforma la metà verso ciascun estremo
+  const P0 = computePose(b, 0.5);
+  const d = P0.d;
+  const prims = buildBodyPrimitives(b, P0);
+  const { geometry } = polygonizeBody(prims, BODY_RES);
+  const groups = [...SURFACE_GROUPS];
+  for (const p of prims) if (p.group && !groups.includes(p.group)) groups.push(p.group);
+  // abbigliamento sobrio: pantaloncini (bacino e parte alta delle cosce), top sportivo nella donna
+  const inv = P0.trunkQ.clone().invert();
+  const clothing = (x, y, z, g) => {
+    const l = V(x, y, z).sub(P0.hipC).applyQuaternion(inv);
+    const ly = l.y / d.s;
+    const armG = /deltoide|bicipite|brachi|tricipite|flessori|rotondo/.test(g);
+    if (armG) return null;
+    if (ly < 0.075 && l.z > -0.25) {
+      // sulla coscia: fino a ~45% della lunghezza
+      if (y > d.hipY - 0.15 && (d.hipZ - z) < d.thigh * 0.42) return 'pantaloncini';
+    }
+    if (b.breast && ly > 0.29 && ly < 0.45 && l.z < 0.02 && Math.abs(l.x) < 0.16 * d.xc && g !== 'trapezio_superiore') return 'top';
+    return null;
+  };
+  annotate(geometry, prims, BODY_BONES, groups, clothing);
+  const bones = {};
+  const rootBone = new THREE.Bone(); rootBone.name = 'bone_body_root';
+  bones.root = rootBone;   // giunto 0: radice comune richiesta da glTF, senza pesi
+  for (const n of BODY_BONES.slice(1)) {
+    const bo = new THREE.Bone(); bo.name = `bone_body_${n}`; rootBone.add(bo); bones[n] = bo;
+    const set = P => { const w = boneWorld(n, P); bo.position.copy(w.p); bo.quaternion.copy(w.q); };
+    set(P0);
+    animated.push({ node: bo, update: P => set(P) });
+  }
+  const mat = new THREE.MeshStandardMaterial({ name: 'body', color: 0xa7aab0, roughness: 0.55 });
+  const body = new THREE.SkinnedMesh(geometry, mat);
+  body.name = 'skin_body';
+  body.userData = { kind: 'body', groups, note: 'attributo _muscle = indice in groups' };
+  body.add(rootBone);
+  root.add(body);
+  root.updateMatrixWorld(true);
+  body.bind(new THREE.Skeleton(BODY_BONES.map(n => bones[n])), body.matrixWorld);
+  return body;
 }
 
 function buildMachine(b, root, animated, d) {

@@ -1,8 +1,8 @@
 :root {
-[hidden] { display: none !important; }
   --bg: #0a0a0b; --panel: #121214; --line: #2a2620; --text: #ece6da; --muted: #9b9386;
   --gold: #d4af63; --gold-soft: #b8975a; --prim: #ff4a26; --syn: #ff9a4d; --stab: #5fd4ee; --neutral: #6b4440;
 }
+[hidden] { display: none !important; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 button { font: inherit; color: var(--text); background: #1a1a1d; border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; cursor: pointer; }

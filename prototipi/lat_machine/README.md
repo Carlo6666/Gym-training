@@ -53,3 +53,12 @@ node tools/test-model.mjs  # contatti, lunghezze, sincronizzazione, angoli, loop
 - La meccanica della macchina è generica: geometria e rapporto del cavo non verificati su un modello reale del produttore.
 - I ruoli muscolari sono qualitativi (anatomia funzionale); nessuna percentuale o forza è simulata.
 - Contenuti in stato **bozza tecnica**: serve la verifica di un professionista qualificato.
+
+## Versione 0.2 – corpo continuo (29-11-2026)
+- `src/body.js`: il corpo è scolpito come campo di distanza (nucleo + ventri muscolari fusi con raccordi morbidi),
+  estratto con marching cubes nella posa a metà movimento e collegato a 17 ossa (skinning glTF, pesi ammorbiditi lungo la superficie).
+- Ogni vertice porta l'attributo `_muscle` (indice in `userData.groups` del nodo `skin_body`): il visualizzatore colora
+  in grigio il corpo e accende in rosso-arancio i muscoli con ruolo principale, in arancio quelli di assistenza.
+- La testa ha un osso proprio e compensa in parte l'inclinazione del busto.
+- Pesi di skinning a 8 bit e normali ricalcolate nel browser: circa 6,5 MB per avatar.
+- Limiti: forme originali stilizzate, non derivate da scansioni; le pieghe di spalla e ascella sono approssimate.
