@@ -4,7 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const EXERCISE_ID = 'lat_machine';
-const DB_BASE = new URL('../../kore-science/', import.meta.url);
+// database comune: nel repository è due cartelle sopra; nelle copie di anteprima è accanto alla pagina
+const DB_BASES = [new URL('../../kore-science/', import.meta.url), new URL('./kore-science/', import.meta.url)];
 const PREF_KEY = 'kore_avatar_pref';
 const $ = s => document.querySelector(s);
 const ROLE = {
@@ -27,7 +28,10 @@ if (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) state.l
 
 // ------------------------------------------------------------ dati scientifici comuni
 async function loadData() {
-  const get = async f => (await fetch(new URL(f, DB_BASE))).json();
+  const get = async f => {
+    for (const base of DB_BASES) { try { const r = await fetch(new URL(f, base)); if (r.ok) return await r.json(); } catch (e) { /* prova il percorso successivo */ } }
+    throw new Error('database non trovato');
+  };
   try {
     const [ex, an, rf] = await Promise.all([get('exercises.json'), get('anatomy.json'), get('references.json')]);
     state.exercise = ex.esercizi.find(e => e.id === EXERCISE_ID) || null;
