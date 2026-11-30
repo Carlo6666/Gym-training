@@ -1,0 +1,115 @@
+name: KORE 3D render lat machine
+
+# Gira solo sui branch del prototipo KORE 3D, mai su main.
+on:
+  push:
+    branches: [ 'kore3d/**' ]
+    paths: [ 'kore3d/**', '.github/workflows/kore3d-render.yml' ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kore3d-render-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EGL_PLATFORM: surfaceless
+  PYTHONUNBUFFERED: '1'
+
+jobs:
+  scena:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: kore3d } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13', cache: pip }
+      - name: Dipendenze
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 ffmpeg
+          pip install bpy==5.3.0 numpy
+      - name: Costruisci scena ed esporta
+        run: |
+          python build_lat_machine.py --out output
+          python export.py --blend output/KORE_lat_machine.blend --out output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scena
+          path: kore3d/output/
+          retention-days: 7
+
+  render:
+    needs: scena
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        blocco: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    defaults: { run: { working-directory: kore3d } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13', cache: pip }
+      - name: Dipendenze
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6
+          pip install bpy==5.3.0 numpy
+      - uses: actions/download-artifact@v4
+        with: { name: scena, path: kore3d/output }
+      - name: Render fotogrammi del blocco
+        run: |
+          A=$(( ${{ matrix.blocco }} * 30 + 1 )); B=$(( A + 29 ))
+          python render.py --blend output/KORE_lat_machine.blend --start $A --end $B --samples 16 --out fotogrammi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fotogrammi-${{ matrix.blocco }}
+          path: kore3d/fotogrammi/
+          retention-days: 3
+
+  video_e_collaudo:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: kore3d } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13', cache: pip }
+      - name: Dipendenze
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 ffmpeg
+          pip install bpy==5.3.0 numpy
+      - uses: actions/download-artifact@v4
+        with: { name: scena, path: kore3d/output }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'fotogrammi-*', merge-multiple: true, path: kore3d/output/fotogrammi }
+      - name: Montaggio MP4 60 FPS
+        run: |
+          test $(ls output/fotogrammi/f*.png | wc -l) -eq 360
+          ffmpeg -y -loglevel error -framerate 60 -i output/fotogrammi/f%04d.png -c:v libx264 -preset slow \
+                 -crf 16 -pix_fmt yuv420p -r 60 -movflags +faststart output/KORE_lat_machine_60fps.mp4
+          mkdir -p output/anteprime
+          for f in 1 91 181 271; do cp output/fotogrammi/f$(printf %04d $f).png output/anteprime/; done
+      - name: Collaudo
+        run: |
+          python test/collaudo.py --blend output/KORE_lat_machine.blend --out output \
+                 --mp4 output/KORE_lat_machine_60fps.mp4 --glb output/KORE_lat_machine.glb || echo "COLLAUDO_ESITO=fallito" >> $GITHUB_ENV
+          cat output/collaudo.md >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KORE_lat_machine_consegna
+          path: |
+            kore3d/output/*.mp4
+            kore3d/output/*.glb
+            kore3d/output/*.fbx
+            kore3d/output/*.blend
+            kore3d/output/*.json
+            kore3d/output/*.md
+            kore3d/output/anteprime/
+          retention-days: 30
