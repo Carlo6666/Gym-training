@@ -25,12 +25,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.13', cache: pip }
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: kore3d/requirements.txt }
       - name: Dipendenze
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 ffmpeg
-          pip install bpy==5.3.0 numpy
+          pip install -r requirements.txt
       - name: Costruisci scena ed esporta
         run: |
           python build_lat_machine.py --out output
@@ -53,12 +53,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.13', cache: pip }
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: kore3d/requirements.txt }
       - name: Dipendenze
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6
-          pip install bpy==5.3.0 numpy
+          pip install -r requirements.txt
       - uses: actions/download-artifact@v4
         with: { name: scena, path: kore3d/output }
       - name: Render fotogrammi del blocco
@@ -79,12 +79,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.13', cache: pip }
+        with: { python-version: '3.13', cache: pip, cache-dependency-path: kore3d/requirements.txt }
       - name: Dipendenze
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 ffmpeg
-          pip install bpy==5.3.0 numpy
+          pip install -r requirements.txt
       - uses: actions/download-artifact@v4
         with: { name: scena, path: kore3d/output }
       - uses: actions/download-artifact@v4
