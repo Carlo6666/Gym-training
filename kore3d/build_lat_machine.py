@@ -20,6 +20,18 @@ from kore3d import util, mh_avatar, rig as R, lat_machine, motion, scene as SC  
 
 
 def evaluated_verts(obj):
+    """Vertici deformati senza suddivisione e maschera: stessa misura usata dal collaudo."""
+    off = [m for m in obj.modifiers if m.type in ('SUBSURF', 'MASK') and m.show_viewport]
+    for m in off:
+        m.show_viewport = False
+    try:
+        return _evaluated_verts(obj)
+    finally:
+        for m in off:
+            m.show_viewport = True
+
+
+def _evaluated_verts(obj):
     dg = bpy.context.evaluated_depsgraph_get()
     ev = obj.evaluated_get(dg)
     me = ev.to_mesh()
@@ -46,6 +58,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--spec', default=os.path.join(HERE, 'esercizi', 'lat_machine.json'))
     ap.add_argument('--out', default=os.path.join(HERE, 'output'))
+    ap.add_argument('--stile', choices=('scultura', 'realistico'), default=None,
+                    help="aspetto dell'avatar; predefinito dal campo avatar.stile della specifica")
     args = ap.parse_args([a for a in sys.argv[1:] if a != '--'])
     spec = json.load(open(args.spec))
     os.makedirs(args.out, exist_ok=True)
@@ -56,7 +70,8 @@ def main():
     col_mc = util.new_collection('KORE_lat_machine')
     col_set = util.new_collection('KORE_set')
 
-    A = mh_avatar.build_avatar(sesso=spec['avatar']['sesso'], preset='lat_machine', col=col_av)
+    stile = args.stile or spec['avatar'].get('stile', 'realistico')
+    A = mh_avatar.build_avatar(sesso=spec['avatar']['sesso'], preset='lat_machine', col=col_av, stile=stile)
     rig, body = A['rig'], A['body']
 
     # ---- posa seduta e appoggio a terra
@@ -164,9 +179,25 @@ def main():
 
     # ---- set e camera
     SC.world_black()
-    SC.studio(col_set)
-    cam = SC.camera(col_set, (1.95, -2.75, 1.85), (-0.1, 0.16, 1.16), lens=28)
-    sc.camera = cam
+    _, _, luci = SC.studio(col_set)
+    if stile == 'scultura':
+        # luce radente sulla schiena (dall'alto a sinistra) e riempimento ridotto: piu' contrasto sui volumi muscolari
+        for o in luci:
+            if o.name == 'riempimento_camera':
+                o.data.energy = 6
+            elif o.name == 'controluce_fredda_sx':
+                o.data.energy = 120
+            elif o.name == 'luce_chiave_alto_sx':
+                o.location = (-1.9, -1.4, 2.9)
+                o.data.energy = 650
+                o.data.size = 0.8
+                d = o.location.__class__((0.05, 0.0, 1.0)) - o.location
+                o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    C = spec.get('camera', {})
+    cam_post = SC.camera(col_set, tuple(C.get('posizione', (1.3, -3.5, 1.08))), tuple(C.get('bersaglio', (0.15, 0.2, 1.0))),
+                         lens=C.get('focale', 50), name='KORE_camera_posteriore')
+    cam_34 = SC.camera(col_set, (1.95, -2.75, 1.85), (-0.1, 0.16, 1.16), lens=28)
+    sc.camera = cam_post if C.get('vista', 'posteriore') == 'posteriore' else cam_34
     SC.camera(col_set, (1.9, 2.3, 1.35), (0.0, 0.2, 1.05), lens=40, name='KORE_camera_frontale')
 
     meta = dict(seat_top=seat_top, pad_bottom=pad_bottom, pad_y=pad_y, bar_y=bar_y, bar_top=bar_top,

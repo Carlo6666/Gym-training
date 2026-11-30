@@ -25,6 +25,19 @@ PRESET = {
                      extra={'targets/torso/torso-vshape-incr': 0.45,
                             'targets/torso/torso-muscle-dorsi-incr': 0.6,
                             'targets/torso/torso-muscle-pectoral-incr': 0.35}),
+    # manichino scolpito (stile del riferimento approvato da Carlo il 2026-11-30): corporatura da culturista
+    'maschile_scultura': dict(gender=1.0, muscle=1.0, weight=0.62, height=0.55, proportions=1.0,
+                              extra={'targets/torso/torso-vshape-incr': 1.3,
+                                     'targets/torso/torso-muscle-dorsi-incr': 1.5,
+                                     'targets/torso/torso-muscle-pectoral-incr': 0.8,
+                                     'targets/torso/torso-scale-horiz-incr': 0.35,
+                                     'targets/stomach/stomach-tone-incr': 0.8,
+                                     'targets/stomach/stomach-pregnant-decr': 0.5,
+                                     'targets/buttocks/buttocks-volume-incr': 0.3,
+                                     **{f'targets/armslegs/{sd}-{m}-muscle-incr': v
+                                        for sd in ('l', 'r')
+                                        for m, v in (('upperarm', 1.6), ('upperarm-shoulder', 1.6), ('lowerarm', 1.1),
+                                                     ('upperleg', 0.9), ('lowerleg', 0.7))}}),
     'femminile': dict(gender=0.0, muscle=0.7, weight=0.4, height=0.5, proportions=1.0,
                       extra={'targets/torso/torso-muscle-dorsi-incr': 0.35}),
 }
@@ -178,6 +191,52 @@ def apply_weights(body, wfile, remap):
 
 # ------------------------------------------------------------------ materiali KORE
 
+def sculpt_material(name='KORE_scultura', attr='kore_muscolo'):
+    """Manichino anatomico grigio opaco (scultura in resina) con muscoli target che brillano in arancio-oro.
+
+    Il bagliore e' morbido: emissione proporzionale alla maschera (curva smootherstep), senza motivi a fibre.
+    """
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    N = nt.nodes.new
+    L = nt.links.new
+    out = N('ShaderNodeOutputMaterial')
+    coord = N('ShaderNodeTexCoord')
+    fine = N('ShaderNodeTexNoise'); fine.inputs['Scale'].default_value = 140.0; fine.inputs['Detail'].default_value = 4.0
+    L(coord.outputs['Object'], fine.inputs['Vector'])
+    bump = N('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.03; bump.inputs['Distance'].default_value = 0.0005
+    L(fine.outputs['Fac'], bump.inputs['Height'])
+    a = N('ShaderNodeAttribute'); a.attribute_name = attr
+    strength = N('ShaderNodeValue'); strength.name = 'KORE_intensita_oro'; strength.label = 'Intensita evidenziazione oro (0 = off)'
+    strength.outputs[0].default_value = 1.0
+    mul = N('ShaderNodeMath'); mul.operation = 'MULTIPLY'
+    L(a.outputs['Fac'], mul.inputs[0]); L(strength.outputs[0], mul.inputs[1])
+    soft = N('ShaderNodeMapRange'); soft.interpolation_type = 'SMOOTHERSTEP'
+    soft.inputs['From Min'].default_value = 0.0; soft.inputs['From Max'].default_value = 1.0
+    L(mul.outputs['Value'], soft.inputs['Value'])
+    base = N('ShaderNodeMix'); base.data_type = 'RGBA'
+    base.inputs['A'].default_value = (0.17, 0.17, 0.175, 1)
+    base.inputs['B'].default_value = (0.85, 0.33, 0.04, 1)
+    L(soft.outputs['Result'], base.inputs['Factor'])
+    em = N('ShaderNodeMath'); em.operation = 'MULTIPLY'; em.inputs[1].default_value = 5.0
+    L(soft.outputs['Result'], em.inputs[0])
+    sh = N('ShaderNodeBsdfPrincipled')
+    L(base.outputs['Result'], sh.inputs['Base Color'])
+    sh.inputs['Roughness'].default_value = 0.38
+    sh.inputs['Subsurface Weight'].default_value = 0.08
+    sh.inputs['Subsurface Radius'].default_value = (0.6, 0.5, 0.45)
+    sh.inputs['Subsurface Scale'].default_value = 0.01
+    sh.inputs['Coat Weight'].default_value = 0.12
+    sh.inputs['Coat Roughness'].default_value = 0.35
+    sh.inputs['Emission Color'].default_value = (1.0, 0.3, 0.0, 1)
+    L(em.outputs['Value'], sh.inputs['Emission Strength'])
+    L(bump.outputs['Normal'], sh.inputs['Normal'])
+    L(sh.outputs['BSDF'], out.inputs['Surface'])
+    return mat
+
+
 def skin_material(name='KORE_pelle', attr='kore_muscolo', tono=(0.58, 0.43, 0.35)):
     """Pelle procedurale: SSS, micro-rilievo dei pori, variazione di tono; muscoli target in oro."""
     mat = bpy.data.materials.new(name)
@@ -250,7 +309,7 @@ def fabric_material(name, base=(0.005, 0.005, 0.0055), gold_attr=None):
     bsdf = nt.nodes.get('Principled BSDF')
     bsdf.inputs['Base Color'].default_value = (*base, 1)
     bsdf.inputs['Roughness'].default_value = 0.78
-    bsdf.inputs['Sheen Weight'].default_value = 0.12
+    bsdf.inputs['Sheen Weight'].default_value = 0.04
     coord = N('ShaderNodeTexCoord')
     weave = N('ShaderNodeTexWave'); weave.inputs['Scale'].default_value = 900.0
     L(coord.outputs['Object'], weave.inputs['Vector'])
@@ -276,7 +335,96 @@ def _ell_weight(co, c, semi):
     return util.smootherstep((1.0 - d) / 0.5) if d < 1 else 0.0
 
 
-def highlight_weights(body, J, preset):
+RILIEVO = 1.8   # intensita' globale dei rilievi muscolari
+
+
+def _ss(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * x * (x * (6 * x - 15) + 10)
+
+
+def _seg_dist(P, a, b):
+    """Distanza di ogni punto P (n,k) dal segmento a-b e parametro t (0..1) lungo il segmento."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ab = b - a
+    t = np.clip(((P - a) @ ab) / max(ab @ ab, 1e-12), 0.0, 1.0)
+    return np.linalg.norm(P - (a + t[:, None] * ab), axis=1), t
+
+
+def muscle_relief(body, J):
+    """Rilievi muscolari scolpiti sulla mesh a riposo (spostamento lungo la normale, in metri).
+
+    Ogni muscolo e' una capsula (segmento + raggio) posizionata rispetto alle articolazioni dello scheletro;
+    il profilo (1-(d/r)^2)^2 va a zero sul bordo, cosi' tra muscoli vicini restano i solchi di separazione.
+    Lo spostamento e' applicato prima dello skinning, quindi i rilievi seguono il rig.
+    Proporzioni indicative per il manichino dimostrativo, non un atlante anatomico.
+    """
+    me = body.data
+    n = len(me.vertices)
+    P = np.empty(n * 3); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3)
+    Nm = np.empty(n * 3); me.vertices.foreach_get('normal', Nm); Nm = Nm.reshape(-1, 3)
+    def j(name):
+        return np.array(J[name + '____head'], float)
+    sh, ua2, el, wr = j('upperarm01.R'), j('upperarm02.R'), j('lowerarm01.R'), j('wrist.R')
+    neck, sp1, sp4 = j('neck01'), j('spine01'), j('spine04')
+    disp = np.zeros(n)
+
+    def prof(d, r):
+        u = np.clip(d / r, 0.0, 1.0)
+        return (1.0 - u * u) ** 2
+
+    sides = (('R', 1.0), ('L', -1.0))
+    back = _ss((-Nm[:, 1] + 0.05) / 0.45) * (P[:, 1] < 0.03)
+    # muscoli della schiena: capsule nel piano x-z (vista posteriore), quote relative alla colonna
+    zN, zS, z1, z4 = neck[2], sh[2], sp1[2], sp4[2]
+    xs = sh[0]
+    back_muscles = [  # (x0, z0, x1, z1, raggio, ampiezza)
+        (0.035, zN - 0.005, xs * 0.72, zS + 0.035, 0.055, 0.009),            # trapezio superiore
+        (0.03, z1 + 0.02, xs * 0.42, zS - 0.03, 0.04, 0.005),                 # trapezio medio-inferiore
+        (xs * 0.45, zS - 0.10, xs * 0.72, zS - 0.04, 0.048, 0.008),          # sottospinato
+        (xs * 0.55, zS - 0.15, xs * 0.88, zS - 0.08, 0.032, 0.008),          # grande rotondo
+        (xs * 0.38, z4 + 0.03, xs * 0.80, zS - 0.13, 0.065, 0.009),          # gran dorsale (massa laterale)
+        (0.038, z4 - 0.07, 0.034, z1 + 0.04, 0.03, 0.009),                    # erettori spinali
+    ]
+    for sd, sx in sides:
+        Q = np.stack([P[:, 0] * sx, P[:, 2]], axis=1)
+        side = (P[:, 0] * sx) > -0.01
+        for x0, z0, x1, z1_, r, A in back_muscles:
+            d, _ = _seg_dist(Q, (x0, z0), (x1, z1_))
+            disp += A * prof(d, r) * back * side
+    # solco della colonna
+    d, _ = _seg_dist(np.stack([P[:, 0], P[:, 2]], 1), (0.0, z4 - 0.08), (0.0, zN - 0.04))
+    disp -= 0.004 * prof(d, 0.016) * back
+    # braccia (capsule 3D lungo le ossa, divise per faccia)
+    for sd, sx in sides:
+        m = np.array([sx, 1.0, 1.0])
+        S, U, E, W = sh * m, ua2 * m, el * m, wr * m
+        axis = (E - S) / np.linalg.norm(E - S)
+        lateral = np.array([sx, 0.0, 0.0])
+        lateral -= axis * (lateral @ axis); lateral /= np.linalg.norm(lateral)
+        post = np.cross(axis, lateral) * (-1 if sx > 0 else 1)
+        if post[1] > 0:
+            post = -post
+        face = lambda direction, k=0.2: _ss((Nm @ direction + k) / (0.5 + k))
+        d, _ = _seg_dist(P, S + 0.04 * lateral + 0.01 * post, S + 0.30 * (E - S) + 0.02 * lateral)
+        disp += 0.010 * prof(d, 0.065)                                                # deltoide
+        d, _ = _seg_dist(P, S + 0.10 * post, S + 0.02 * post - 0.04 * lateral)
+        disp += 0.008 * prof(d, 0.04) * back                                          # deltoide posteriore
+        d, _ = _seg_dist(P, S + 0.30 * (E - S), S + 0.85 * (E - S))
+        disp += 0.009 * prof(d, 0.05) * face(post)                                    # tricipite
+        disp += 0.008 * prof(d, 0.05) * face(-post)                                   # bicipite
+        d, _ = _seg_dist(P, S + 0.42 * (E - S), S + 0.80 * (E - S))
+        disp -= 0.003 * prof(d, 0.02) * face(lateral, 0.0)                            # solco laterale del braccio
+        d, _ = _seg_dist(P, E + 0.02 * lateral, E + 0.45 * (W - E))
+        disp += 0.007 * prof(d, 0.045)                                                # avambraccio
+    disp *= RILIEVO
+    P += Nm * disp[:, None]
+    me.vertices.foreach_set('co', P.ravel())
+    me.update()
+    return disp
+
+
+def highlight_weights(body, J, preset, solo_primari=False):
     """Peso 0..1 dell'evidenziazione oro per vertice, in posa di riposo.
 
     Le regioni sono definite da riferimenti anatomici dello scheletro (vertebre, spalle) e dalla
@@ -304,9 +452,19 @@ def highlight_weights(body, J, preset):
             x_out = 0.07 + (shx - 0.01 - 0.07) * h ** 0.8
             x_in = 0.03 + 0.085 * h ** 1.6          # il dorsale sale dalla colonna lombare verso l'ascella
             edge = ss((x_out - x) / 0.03) * ss((x - x_in) / 0.03) * ss((z - z_lo) / 0.06) * ss((z_hi + 0.04 - z) / 0.05)
+            if solo_primari:   # come nel riferimento: bagliore piu' intenso sulla parte bassa e laterale del dorsale
+                soft = ss((x_out + 0.02 - x) / 0.06) * ss((x - 0.6 * x_in) / 0.07) * ss((z - z_lo + 0.03) / 0.1) \
+                    * ss((z_hi - 0.02 - z) / 0.12)
+                lat = (0.35 + 0.65 * ss((x - x_in) / 0.09)) * (1.0 - 0.4 * h)
+                val = max(val, soft * back * lat)
+                w[v.index] = val
+                continue
             val = max(val, 1.0 * edge * back)                                           # gran dorsale + grande rotondo
             rh = ss((0.11 - x) / 0.03) * ss((z - (shz - 0.17)) / 0.04) * ss((shz + 0.05 - z) / 0.03)
             val = max(val, 0.45 * rh * ss((-ny - 0.2) / 0.4))                           # romboidi / trapezio medio
+        if solo_primari:
+            w[v.index] = val
+            continue
         d = math.sqrt((x - shx - 0.02) ** 2 + ((z - shz - 0.01) / 1.2) ** 2)
         val = max(val, 0.6 * ss((0.075 - d) / 0.03) * ss((-ny - 0.1) / 0.4))           # deltoide posteriore
         arm = sum(g.weight for g in v.groups if g.group in arm_groups)
@@ -358,9 +516,11 @@ def make_garment(body, name, face_filter, offset, mat, col, gold_fn=None, smooth
     return g, remap
 
 
-def build_avatar(sesso='maschile', preset='lat_machine', col=None, tono=(0.30, 0.19, 0.14)):
+def build_avatar(sesso='maschile', preset='lat_machine', col=None, tono=(0.30, 0.19, 0.14), stile='realistico'):
+    """stile: 'realistico' (pelle procedurale) o 'scultura' (manichino grigio con bagliore arancio-oro)."""
+    scultura = stile == 'scultura'
     verts, uvs, faces, groups = read_obj(os.path.join(ASSETS, 'base.obj'))
-    W = macro_weights(PRESET[sesso])
+    W = macro_weights(PRESET.get(f'{sesso}_scultura', PRESET[sesso]) if scultura else PRESET[sesso])
     verts, used_targets = apply_targets(verts, W, os.path.join(ASSETS, 'targets_kore.npz'))
     vb = _mh_to_blender(verts)
     vb[:, 2] -= vb[:, 2].min()  # piedi a terra (posa di riposo in piedi)
@@ -370,12 +530,14 @@ def build_avatar(sesso='maschile', preset='lat_machine', col=None, tono=(0.30, 0
     body, remap = build_mesh('KORE_avatar_' + sesso, vb, uvs, faces, keep, col)
     rig = build_armature(skel, J, 'KORE_rig_' + sesso, col)
     apply_weights(body, os.path.join(ASSETS, 'default_weights.mhw'), remap)
-    hw = highlight_weights(body, J, preset)
+    if scultura:
+        muscle_relief(body, J)
+    hw = highlight_weights(body, J, preset, solo_primari=scultura)
     ca = body.data.color_attributes.new('kore_muscolo', 'FLOAT_COLOR', 'POINT')
     for i, val in enumerate(hw):
         ca.data[i].color = (val, val, val, 1)
 
-    skin = skin_material(tono=tono)
+    skin = sculpt_material() if scultura else skin_material(tono=tono)
     body.data.materials.append(skin)
 
     # pantaloncini: bacino e cosce fino a meta' (in base ai pesi delle ossa)
@@ -474,7 +636,7 @@ def build_avatar(sesso='maschile', preset='lat_machine', col=None, tono=(0.30, 0
     eyes = []
     for sd in ('L', 'R'):
         c = (J[f'eye.{sd}____head'] + J[f'eye.{sd}____tail']) / 2 if f'eye.{sd}____head' in J else None
-        if c is None:
+        if c is None or scultura:   # manichino senza volto
             continue
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0118, location=c, segments=24, ring_count=16)
         e = bpy.context.active_object

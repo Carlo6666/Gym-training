@@ -2,7 +2,8 @@
   "id": "lat_machine",
   "nome": "Lat machine (presa larga prona, avanti)",
   "stato_validazione": "prototipo da validare professionalmente",
-  "avatar": {"sesso": "maschile", "altezza_m": 1.78},
+  "avatar": {"sesso": "maschile", "altezza_m": 1.78, "stile": "scultura"},
+  "camera": {"vista": "posteriore", "posizione": [1.45, -3.6, 1.08], "bersaglio": [0.1, 0.2, 1.02], "focale": 55},
   "video": {"fps": 60, "risoluzione": [1920, 1080], "durata_s": 6.0},
   "tempi": {
     "nota": "Durate dimostrative per l'animazione, non prescrizione di allenamento.",

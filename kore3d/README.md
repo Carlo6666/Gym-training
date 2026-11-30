@@ -42,6 +42,18 @@ python test/collaudo.py --blend output/KORE_lat_machine.blend --out output \
 
 Con Blender installato si può usare `blender -b -P build_lat_machine.py -- --out output`.
 
+## Stile del manichino
+
+Dal 30/11/2026 lo stile predefinito (`avatar.stile` in `esercizi/lat_machine.json`) è **`scultura`**, ripreso dal
+riferimento fornito da Carlo:
+- manichino grigio opaco senza volto, con corporatura da culturista (target MakeHuman CC0 spinti);
+- rilievi muscolari scolpiti in modo procedurale sulla mesh: trapezi, sottospinato, grande rotondo, dorsali, erettori,
+  deltoidi, bicipiti, tricipiti e avambracci (`mh_avatar.muscle_relief`);
+- bagliore arancio-oro morbido solo sui dorsali, i muscoli primari;
+- camera posteriore con la macchina a destra (`camera` nella specifica).
+
+La pelle realistica resta disponibile con `--stile realistico`.
+
 ## Come funziona il movimento
 
 - **Tempi:** 1,5 s discesa, 1,5 s fermo, 3 s risalita, cioè 360 fotogrammi a 60 FPS. Il fotogramma `f`
