@@ -1,0 +1,40 @@
+{
+  "id": "lat_machine",
+  "nome": "Lat machine (presa larga prona, avanti)",
+  "stato_validazione": "prototipo da validare professionalmente",
+  "avatar": {"sesso": "maschile", "altezza_m": 1.78},
+  "video": {"fps": 60, "risoluzione": [1920, 1080], "durata_s": 6.0},
+  "tempi": {
+    "nota": "Durate dimostrative per l'animazione, non prescrizione di allenamento.",
+    "fasi": [
+      {"nome": "Discesa", "durata_s": 1.5, "da": 0.0, "a": 1.0},
+      {"nome": "Fermo", "durata_s": 1.5, "da": 1.0, "a": 1.0},
+      {"nome": "Risalita", "durata_s": 3.0, "da": 1.0, "a": 0.0}
+    ]
+  },
+  "cinematica": {
+    "presa_semilarghezza_m": 0.44,
+    "barra_y_m": 0.10,
+    "barra_z_alta_m": 1.60,
+    "barra_z_bassa_m": 1.03,
+    "inclinazione_busto_max_gradi": 16,
+    "elevazione_scapole_in_alto_gradi": 9,
+    "nota": "Busto lievemente inclinato indietro in basso, scapole elevate in alto e depresse in basso."
+  },
+  "macchina": {
+    "piastre_totali": 12,
+    "piastre_selezionate": 5,
+    "spessore_piastra_m": 0.045,
+    "rapporto_cavo": 1.0
+  },
+  "muscoli_evidenziati": {
+    "primari": ["gran dorsale", "grande rotondo"],
+    "sinergici": ["romboidi e trapezio medio", "deltoide posteriore", "bicipite brachiale"],
+    "colore": "oro"
+  },
+  "fonti": [
+    "Lusk SJ et al. (2010) J Strength Cond Res 24(7):1895-1900, presa e attivazione nella lat pulldown",
+    "Andersen V et al. (2014) J Strength Cond Res 28(4):1135-1142, larghezza della presa",
+    "Snyder BJ, Leech JR (2009) J Strength Cond Res 23(8):2204-2209, feedback e attivazione del dorsale"
+  ]
+}

@@ -1,0 +1,5 @@
+output/fotogrammi/
+output/anteprime/
+output/render_master.blend
+__pycache__/
+*.blend1
