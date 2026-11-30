@@ -1,0 +1,167 @@
+{
+ "superato": false,
+ "verifiche": [
+  {
+   "verifica": "Frequenza 60 FPS",
+   "esito": "OK",
+   "misura": 60,
+   "soglia": 60
+  },
+  {
+   "verifica": "360 fotogrammi effettivi (6,00 s)",
+   "esito": "OK",
+   "misura": 360,
+   "soglia": 360
+  },
+  {
+   "verifica": "Risoluzione Full HD",
+   "esito": "OK",
+   "misura": "1920x1080",
+   "soglia": "1920x1080"
+  },
+  {
+   "verifica": "Barra in alto a 0,00 s (f1)",
+   "esito": "OK",
+   "misura": 0.0,
+   "soglia": 0
+  },
+  {
+   "verifica": "Fine discesa a 1,50 s (f91)",
+   "esito": "OK",
+   "misura": 1.0,
+   "soglia": 1
+  },
+  {
+   "verifica": "Fermo 1,50-3,00 s (f91-f181)",
+   "esito": "OK",
+   "misura": "q=1 su 91 fotogrammi",
+   "soglia": "q=1"
+  },
+  {
+   "verifica": "Risalita 3,00-6,00 s, ritorno a q=0 a 6,00 s",
+   "esito": "OK",
+   "misura": 2e-06,
+   "soglia": "< 1e-4 a f360, 0 a f361=f1"
+  },
+  {
+   "verifica": "Lunghezza cavo costante (tratti A+C)",
+   "esito": "OK",
+   "misura": "0.0001 mm",
+   "soglia": "< 0,01 mm"
+  },
+  {
+   "verifica": "Piastre selezionate seguono la barra 1:1",
+   "esito": "OK",
+   "misura": "0.0001 mm",
+   "soglia": "< 0,01 mm"
+  },
+  {
+   "verifica": "Piastre non selezionate immobili",
+   "esito": "OK",
+   "misura": "0.000000 mm",
+   "soglia": "0 mm"
+  },
+  {
+   "verifica": "Corsa della barra",
+   "esito": "OK",
+   "misura": "0.714 m",
+   "soglia": "0,45-0,80 m"
+  },
+  {
+   "verifica": "Mani agganciate alla barra (errore IK)",
+   "esito": "OK",
+   "misura": "0.00 mm",
+   "soglia": "< 3 mm"
+  },
+  {
+   "verifica": "Velocita continua al punto di loop",
+   "esito": "OK",
+   "misura": "0.0001 / -0.0006 m/s",
+   "soglia": "< 0,02 m/s"
+  },
+  {
+   "verifica": "Nessun salto di accelerazione (jerk massimo)",
+   "esito": "OK",
+   "misura": "11.46 m/s^3",
+   "soglia": "< 60 m/s^3"
+  },
+  {
+   "verifica": "Nessun vertice salta (spostamento max per fotogramma)",
+   "esito": "OK",
+   "misura": "15.39 mm",
+   "soglia": "< 30 mm"
+  },
+  {
+   "verifica": "Nessuna deformazione improvvisa (accelerazione vertici)",
+   "esito": "OK",
+   "misura": "0.621 mm/fotogramma^2",
+   "soglia": "< 4 mm"
+  },
+  {
+   "verifica": "Allungamento pelle visibile (massimo)",
+   "esito": "NON SUPERATO",
+   "misura": "4.00x (99,9 percentile 2.01x)",
+   "soglia": "< 2,5x"
+  },
+  {
+   "verifica": "Allungamento sotto gli abiti (informativo)",
+   "esito": "OK",
+   "misura": "3.89x",
+   "soglia": "coperto da pantaloncini/scarpe"
+  },
+  {
+   "verifica": "Glutei appoggiati al sedile in ogni fotogramma",
+   "esito": "OK",
+   "misura": "-9.4..-9.4 mm dal piano",
+   "soglia": "compressione 6-18 mm"
+  },
+  {
+   "verifica": "Cosce sotto i fermacosce in ogni fotogramma",
+   "esito": "OK",
+   "misura": "5.5..5.5 mm",
+   "soglia": "+-10 mm (contatto)"
+  },
+  {
+   "verifica": "Barra davanti al torace senza compenetrazione (f91)",
+   "esito": "OK",
+   "misura": "27.9 mm",
+   "soglia": "> 0 mm"
+  },
+  {
+   "verifica": "MP4: 60 FPS",
+   "esito": "OK",
+   "misura": "60/1",
+   "soglia": "60/1"
+  },
+  {
+   "verifica": "MP4: 360 fotogrammi",
+   "esito": "OK",
+   "misura": "360",
+   "soglia": 360
+  },
+  {
+   "verifica": "MP4: 1920x1080",
+   "esito": "OK",
+   "misura": "1920x1080",
+   "soglia": "1920x1080"
+  },
+  {
+   "verifica": "MP4: durata 6,00 s",
+   "esito": "OK",
+   "misura": "6.000000",
+   "soglia": 6.0
+  },
+  {
+   "verifica": "GLB: armatura e animazioni presenti",
+   "esito": "OK",
+   "misura": "1 armature, 14 azioni",
+   "soglia": "1 armatura, >=1 azione"
+  },
+  {
+   "verifica": "GLB: rig completo",
+   "esito": "OK",
+   "misura": 163,
+   "soglia": ">= 160 ossa"
+  }
+ ]
+}
