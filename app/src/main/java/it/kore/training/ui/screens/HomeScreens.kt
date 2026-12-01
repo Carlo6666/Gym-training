@@ -126,6 +126,17 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 Shortcut(Icons.Filled.Calculate, "1RM", Modifier.weight(1f)) { nav.navigate("onerm") }
                 Shortcut(Icons.AutoMirrored.Filled.MenuBook, "Metodo", Modifier.weight(1f)) { nav.navigate("guide") }
             }
+            Spacer(Modifier.height(10.dp))
+            KCard(onClick = { nav.navigate("health") }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.MonitorHeart, null, tint = K.Accent)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("KORE Health & Activity", fontWeight = FontWeight.Bold)
+                        Text("Movimento, cuore e riposo da smartwatch e telefono", color = K.Muted, fontSize = 12.sp)
+                    }
+                }
+            }
 
             // ---------- last session
             data.history.maxByOrNull { it.startedAt }?.let { last ->

@@ -30,6 +30,7 @@ import it.kore.training.data.SetLog
 import it.kore.training.data.SetType
 import it.kore.training.data.Stats
 import it.kore.training.data.Technique
+import it.kore.training.health.HealthHub
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -200,6 +201,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 },
                 profile = it.profile.copy(oneRm = newOneRm)
             )
+        }
+        // KORE Health: descriptive heart-rate summary of the session (no effect on the programme)
+        try {
+            HealthHub.get(getApplication()).onWorkoutFinished(finished.id, finished.startedAt, finished.endedAt!!)
+        } catch (_: Exception) {
         }
         _summary.value = FinishSummary(
             s.title,
