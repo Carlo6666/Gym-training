@@ -7,7 +7,8 @@ plugins {
 
 android {
     namespace = "it.kore.training"
-    compileSdk = 35
+    // 36 is required by Health Connect 1.1.0 to compile; targetSdk stays 35, so runtime behaviour does not change
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "it.kore.training"
