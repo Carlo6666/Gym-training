@@ -214,7 +214,7 @@ class BluetoothDeviceProvider(private val context: Context) : HealthDataProvider
         }
     }
 
-    private fun opDone() = main.post { busy = false; next() }
+    private fun opDone() { main.post { busy = false; next() } }
 
     private fun enableNotify(g: BluetoothGatt, ch: BluetoothGattCharacteristic, indicate: Boolean): Boolean {
         if (!g.setCharacteristicNotification(ch, true)) return false
