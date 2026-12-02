@@ -16,6 +16,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import it.kore.training.data.AppData
+import it.kore.training.data.DayCustom
+import it.kore.training.data.OneOff
+import it.kore.training.data.RxOverride
 import it.kore.training.data.BodyWeightEntry
 import it.kore.training.data.Calc
 import it.kore.training.data.Category
@@ -113,8 +116,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 startedAt = System.currentTimeMillis(),
                 phase = st.phase, meso = st.meso, week = st.week, dayIndex = dayIndex,
                 exercises = exercises
-            )
+            ),
+            oneOff = if (d.oneOff?.dayKey == Program.dayKey(d.profile.split, dayIndex)) null else d.oneOff
         )
+    }
+
+    /** Salva la scheda modificata di un giorno: null = torna a quella del programma. */
+    fun saveDay(dayIndex: Int, custom: DayCustom?, once: Map<String, RxOverride>, swaps: Map<String, String>) = repo.update { d ->
+        val key = Program.dayKey(d.profile.split, dayIndex)
+        d.copy(
+            custom = if (custom == null) d.custom - key else d.custom + (key to custom),
+            oneOff = when {
+                once.isNotEmpty() -> OneOff(key, once)
+                d.oneOff?.dayKey == key -> null
+                else -> d.oneOff
+            },
+            swaps = swaps
+        )
+    }
+
+    /** + / − sulla serie corrente: le serie successive ancora da fare con lo stesso valore lo seguono. */
+    fun stepSet(ei: Int, si: Int, weight: Boolean, delta: Int) = updateExercise(ei) { e ->
+        val step = Exercises.get(e.exerciseId).equipment.step
+        val x = e.sets[si]
+        val old = if (weight) x.weight else x.reps.toDouble()
+        val nv = if (weight) maxOf(0.0, Calc.round(old + delta * step, step)) else maxOf(0.0, old + delta)
+        e.copy(sets = e.sets.mapIndexed { i, y ->
+            val same = if (weight) y.weight == old else y.reps.toDouble() == old
+            when {
+                i == si || (i > si && !y.done && y.type == x.type && same) ->
+                    if (weight) y.copy(weight = nv) else y.copy(reps = nv.toInt())
+                else -> y
+            }
+        })
     }
 
     private fun updateActive(f: (Session) -> Session) = repo.update { d -> d.active?.let { d.copy(active = f(it)) } ?: d }

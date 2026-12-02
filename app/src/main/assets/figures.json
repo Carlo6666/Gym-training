@@ -1,0 +1,1541 @@
+{
+ "panca_piana": {
+  "work": [
+   "chest",
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   118,
+   142
+  ],
+  "a": {
+   "torso": 270,
+   "thigh": 100,
+   "shin": 175,
+   "upper": 0,
+   "fore": 0
+  },
+  "b": {
+   "upper": 150,
+   "fore": 0
+  },
+  "gear": [
+   [
+    "bench",
+    36,
+    136,
+    150
+   ],
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "panca_inclinata_bil": {
+  "work": [
+   "chest",
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   96,
+   150
+  ],
+  "a": {
+   "torso": 320,
+   "thigh": 95,
+   "shin": 180,
+   "upper": 0,
+   "fore": 0
+  },
+  "b": {
+   "upper": 200,
+   "fore": 15
+  },
+  "gear": [
+   [
+    "seat",
+    96,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    320,
+    66
+   ],
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "panca_inclinata_man": {
+  "work": [
+   "chest",
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   96,
+   150
+  ],
+  "a": {
+   "torso": 320,
+   "thigh": 95,
+   "shin": 180,
+   "upper": 0,
+   "fore": 0
+  },
+  "b": {
+   "upper": 200,
+   "fore": 15
+  },
+  "gear": [
+   [
+    "seat",
+    96,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    320,
+    66
+   ],
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "panca_piana_man": {
+  "work": [
+   "chest",
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   118,
+   142
+  ],
+  "a": {
+   "torso": 270,
+   "thigh": 100,
+   "shin": 175,
+   "upper": 0,
+   "fore": 0
+  },
+  "b": {
+   "upper": 150,
+   "fore": 0
+  },
+  "gear": [
+   [
+    "bench",
+    36,
+    136,
+    150
+   ],
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "dip": {
+  "work": [
+   "chest",
+   "fore"
+  ],
+  "anchor": [
+   "hand",
+   104,
+   112
+  ],
+  "a": {
+   "torso": 12,
+   "thigh": 192,
+   "shin": 236,
+   "upper": 176,
+   "fore": 180
+  },
+  "b": {
+   "torso": 25,
+   "upper": 262,
+   "fore": 176
+  },
+  "gear": [
+   [
+    "post",
+    "hand"
+   ],
+   [
+    "knob",
+    "hand"
+   ]
+  ]
+ },
+ "chest_press": {
+  "work": [
+   "chest",
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   84,
+   150
+  ],
+  "a": {
+   "torso": 352,
+   "thigh": 95,
+   "shin": 180,
+   "upper": 200,
+   "fore": 90
+  },
+  "b": {
+   "upper": 92,
+   "fore": 90
+  },
+  "gear": [
+   [
+    "seat",
+    84,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    352,
+    70
+   ],
+   [
+    "handle",
+    "hand"
+   ]
+  ]
+ },
+ "croci_cavi": {
+  "work": [
+   "chest"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 14,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 90,
+   "fore": 90,
+   "ka": 0.3
+  },
+  "b": {
+   "ka": 1
+  },
+  "gear": [
+   [
+    "cable",
+    "hand",
+    40,
+    24
+   ],
+   [
+    "handle",
+    "hand"
+   ]
+  ]
+ },
+ "pec_deck": {
+  "work": [
+   "chest"
+  ],
+  "anchor": [
+   "hip",
+   92,
+   150
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 92,
+   "shin": 180,
+   "upper": 90,
+   "fore": 0,
+   "ka": 0.35
+  },
+  "b": {
+   "ka": 1
+  },
+  "gear": [
+   [
+    "seat",
+    92,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    0,
+    78
+   ],
+   [
+    "upright",
+    "hand"
+   ]
+  ],
+  "note": "Dal lato le braccia si chiudono davanti al petto."
+ },
+ "croci_man": {
+  "work": [
+   "chest"
+  ],
+  "anchor": [
+   "hip",
+   96,
+   150
+  ],
+  "a": {
+   "torso": 320,
+   "thigh": 95,
+   "shin": 180,
+   "upper": 0,
+   "fore": 0
+  },
+  "b": {
+   "upper": 340,
+   "fore": 340,
+   "ka": 0.4
+  },
+  "gear": [
+   [
+    "seat",
+    96,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    320,
+    66
+   ],
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "lat_machine": {
+  "work": [
+   "upper",
+   "back"
+  ],
+  "anchor": [
+   "hip",
+   92,
+   150
+  ],
+  "a": {
+   "torso": 348,
+   "thigh": 92,
+   "shin": 180,
+   "upper": 8,
+   "fore": 6
+  },
+  "b": {
+   "torso": 342,
+   "upper": 176,
+   "fore": 20
+  },
+  "gear": [
+   [
+    "seat",
+    96,
+    159
+   ],
+   [
+    "kneepad"
+   ],
+   [
+    "cable",
+    "hand",
+    "hand",
+    -18
+   ],
+   [
+    "longhandle",
+    "hand"
+   ]
+  ]
+ },
+ "trazioni": {
+  "work": [
+   "upper",
+   "back"
+  ],
+  "anchor": [
+   "hand",
+   100,
+   -14
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 190,
+   "shin": 236,
+   "upper": 0,
+   "fore": 0
+  },
+  "b": {
+   "torso": 8,
+   "thigh": 180,
+   "shin": 230,
+   "upper": 168,
+   "fore": 14
+  },
+  "gear": [
+   [
+    "pullbar",
+    -14
+   ]
+  ]
+ },
+ "stacco": {
+  "work": [
+   "back",
+   "thigh"
+  ],
+  "anchor": [
+   "ankle",
+   100,
+   192
+  ],
+  "a": {
+   "torso": 58,
+   "thigh": 116,
+   "shin": 198,
+   "upper": 180,
+   "fore": 180
+  },
+  "b": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180
+  },
+  "gear": [
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "rematore_bil": {
+  "work": [
+   "upper",
+   "back"
+  ],
+  "anchor": [
+   "ankle",
+   100,
+   192
+  ],
+  "a": {
+   "torso": 72,
+   "thigh": 166,
+   "shin": 192,
+   "upper": 180,
+   "fore": 180
+  },
+  "b": {
+   "upper": 236,
+   "fore": 176
+  },
+  "gear": [
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "rematore_man": {
+  "work": [
+   "upper",
+   "back"
+  ],
+  "anchor": [
+   "ankle",
+   76,
+   192
+  ],
+  "a": {
+   "torso": 84,
+   "thigh": 172,
+   "shin": 186,
+   "upper": 180,
+   "fore": 180,
+   "fupper": 176,
+   "ffore": 180
+  },
+  "b": {
+   "upper": 240,
+   "fore": 178
+  },
+  "gear": [
+   [
+    "bench",
+    118,
+    184,
+    160
+   ],
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "pulley": {
+  "work": [
+   "upper",
+   "back"
+  ],
+  "anchor": [
+   "hip",
+   70,
+   160
+  ],
+  "a": {
+   "torso": 14,
+   "thigh": 96,
+   "shin": 100,
+   "upper": 92,
+   "fore": 90
+  },
+  "b": {
+   "torso": 354,
+   "upper": 196,
+   "fore": 86
+  },
+  "gear": [
+   [
+    "lowseat",
+    40,
+    104,
+    168
+   ],
+   [
+    "footplate",
+    "ankle"
+   ],
+   [
+    "cable",
+    "hand",
+    182,
+    "hand"
+   ],
+   [
+    "handle",
+    "hand"
+   ]
+  ]
+ },
+ "lat_stretta": {
+  "work": [
+   "upper",
+   "back"
+  ],
+  "anchor": [
+   "hip",
+   92,
+   150
+  ],
+  "a": {
+   "torso": 348,
+   "thigh": 92,
+   "shin": 180,
+   "upper": 10,
+   "fore": 8
+  },
+  "b": {
+   "torso": 340,
+   "upper": 182,
+   "fore": 16
+  },
+  "gear": [
+   [
+    "seat",
+    96,
+    159
+   ],
+   [
+    "kneepad"
+   ],
+   [
+    "cable",
+    "hand",
+    "hand",
+    -18
+   ],
+   [
+    "handle",
+    "hand"
+   ]
+  ]
+ },
+ "pullover_cavo": {
+  "work": [
+   "back"
+  ],
+  "anchor": [
+   "ankle",
+   92,
+   192
+  ],
+  "a": {
+   "torso": 42,
+   "thigh": 170,
+   "shin": 186,
+   "upper": 28,
+   "fore": 28
+  },
+  "b": {
+   "upper": 162,
+   "fore": 162
+  },
+  "gear": [
+   [
+    "cable",
+    "hand",
+    190,
+    -10
+   ],
+   [
+    "longhandle",
+    "hand"
+   ]
+  ]
+ },
+ "military": {
+  "work": [
+   "shoulder",
+   "fore"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 150,
+   "fore": 8
+  },
+  "b": {
+   "upper": 2,
+   "fore": 0
+  },
+  "gear": [
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "lento_man": {
+  "work": [
+   "shoulder",
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   92,
+   150
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 92,
+   "shin": 180,
+   "upper": 200,
+   "fore": 8
+  },
+  "b": {
+   "upper": 2,
+   "fore": 0
+  },
+  "gear": [
+   [
+    "seat",
+    92,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    0,
+    74
+   ],
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "alzate_laterali": {
+  "work": [
+   "shoulder"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 4,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 180,
+   "fore": 180
+  },
+  "b": {
+   "upper": 120,
+   "fore": 120,
+   "ka": 0.18
+  },
+  "gear": [
+   [
+    "db",
+    "hand"
+   ]
+  ],
+  "note": "Dal lato le braccia salgono verso l’esterno fino all’altezza delle spalle."
+ },
+ "alzate_cavo": {
+  "work": [
+   "shoulder"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 4,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 180,
+   "fore": 180
+  },
+  "b": {
+   "upper": 120,
+   "fore": 120,
+   "ka": 0.18
+  },
+  "gear": [
+   [
+    "cable",
+    "hand",
+    70,
+    192
+   ],
+   [
+    "handle",
+    "hand"
+   ]
+  ],
+  "note": "Dal lato il braccio sale verso l’esterno fino all’altezza della spalla."
+ },
+ "alzate_post": {
+  "work": [
+   "shoulder",
+   "back"
+  ],
+  "anchor": [
+   "ankle",
+   90,
+   192
+  ],
+  "a": {
+   "torso": 78,
+   "thigh": 168,
+   "shin": 190,
+   "upper": 180,
+   "fore": 180
+  },
+  "b": {
+   "upper": 180,
+   "fore": 180,
+   "ka": 0.2
+  },
+  "gear": [
+   [
+    "db",
+    "hand"
+   ]
+  ],
+  "note": "Dal lato le braccia si aprono verso l’esterno."
+ },
+ "face_pull": {
+  "work": [
+   "shoulder",
+   "back"
+  ],
+  "anchor": [
+   "ankle",
+   84,
+   192
+  ],
+  "a": {
+   "torso": 350,
+   "thigh": 186,
+   "shin": 180,
+   "upper": 84,
+   "fore": 86
+  },
+  "b": {
+   "upper": 278,
+   "fore": 12
+  },
+  "gear": [
+   [
+    "cable",
+    "hand",
+    192,
+    "sh"
+   ],
+   [
+    "rope",
+    "hand"
+   ]
+  ]
+ },
+ "curl_bil": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 184,
+   "fore": 184
+  },
+  "b": {
+   "fore": 28
+  },
+  "gear": [
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "curl_man": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 184,
+   "fore": 184
+  },
+  "b": {
+   "fore": 28
+  },
+  "gear": [
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "curl_inclinata": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   96,
+   150
+  ],
+  "a": {
+   "torso": 325,
+   "thigh": 95,
+   "shin": 180,
+   "upper": 184,
+   "fore": 184
+  },
+  "b": {
+   "fore": 40
+  },
+  "gear": [
+   [
+    "seat",
+    96,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    325,
+    66
+   ],
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "curl_scott": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   80,
+   150
+  ],
+  "a": {
+   "torso": 14,
+   "thigh": 92,
+   "shin": 180,
+   "upper": 140,
+   "fore": 140
+  },
+  "b": {
+   "fore": 24
+  },
+  "gear": [
+   [
+    "seat",
+    80,
+    159
+   ],
+   [
+    "scott",
+    "sh"
+   ],
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "hammer": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 184,
+   "fore": 184
+  },
+  "b": {
+   "fore": 28
+  },
+  "gear": [
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "curl_concentrato": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   84,
+   150
+  ],
+  "a": {
+   "torso": 52,
+   "thigh": 92,
+   "shin": 180,
+   "upper": 172,
+   "fore": 180
+  },
+  "b": {
+   "fore": 40
+  },
+  "gear": [
+   [
+    "seat",
+    84,
+    159
+   ],
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "panca_stretta": {
+  "work": [
+   "chest",
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   118,
+   142
+  ],
+  "a": {
+   "torso": 270,
+   "thigh": 100,
+   "shin": 175,
+   "upper": 0,
+   "fore": 0
+  },
+  "b": {
+   "upper": 158,
+   "fore": 2
+  },
+  "gear": [
+   [
+    "bench",
+    36,
+    136,
+    150
+   ],
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "french_press": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "hip",
+   112,
+   142
+  ],
+  "a": {
+   "torso": 270,
+   "thigh": 100,
+   "shin": 175,
+   "upper": 352,
+   "fore": 352
+  },
+  "b": {
+   "fore": 232
+  },
+  "gear": [
+   [
+    "bench",
+    36,
+    136,
+    150
+   ],
+   [
+    "ez",
+    "hand"
+   ]
+  ]
+ },
+ "pushdown": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "ankle",
+   92,
+   192
+  ],
+  "a": {
+   "torso": 8,
+   "thigh": 182,
+   "shin": 180,
+   "upper": 186,
+   "fore": 62
+  },
+  "b": {
+   "fore": 176
+  },
+  "gear": [
+   [
+    "cable",
+    "hand",
+    120,
+    -18
+   ],
+   [
+    "longhandle",
+    "hand"
+   ]
+  ]
+ },
+ "estensioni_sopra": {
+  "work": [
+   "fore"
+  ],
+  "anchor": [
+   "ankle",
+   104,
+   192
+  ],
+  "a": {
+   "torso": 24,
+   "thigh": 172,
+   "shin": 186,
+   "upper": 18,
+   "fore": 226
+  },
+  "b": {
+   "fore": 22
+  },
+  "gear": [
+   [
+    "cable",
+    "hand",
+    30,
+    40
+   ],
+   [
+    "rope",
+    "hand"
+   ]
+  ]
+ },
+ "squat": {
+  "work": [
+   "thigh"
+  ],
+  "anchor": [
+   "ankle",
+   100,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 210,
+   "fore": 30
+  },
+  "b": {
+   "torso": 40,
+   "thigh": 100,
+   "shin": 206,
+   "upper": 236,
+   "fore": 64
+  },
+  "gear": [
+   [
+    "backbar",
+    "sh"
+   ]
+  ]
+ },
+ "pressa": {
+  "work": [
+   "thigh"
+  ],
+  "anchor": [
+   "hip",
+   84,
+   166
+  ],
+  "a": {
+   "torso": 300,
+   "thigh": 46,
+   "shin": 46,
+   "upper": 150,
+   "fore": 110
+  },
+  "b": {
+   "thigh": 14,
+   "shin": 128
+  },
+  "gear": [
+   [
+    "sled",
+    "hip"
+   ],
+   [
+    "footplate45",
+    "ankle"
+   ]
+  ]
+ },
+ "hack_squat": {
+  "work": [
+   "thigh"
+  ],
+  "anchor": [
+   "ankle",
+   104,
+   192
+  ],
+  "a": {
+   "torso": 350,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 0,
+   "fore": 160
+  },
+  "b": {
+   "torso": 346,
+   "thigh": 100,
+   "shin": 214
+  },
+  "gear": [
+   [
+    "hackpad",
+    "sh"
+   ]
+  ]
+ },
+ "affondi": {
+  "work": [
+   "thigh"
+  ],
+  "anchor": [
+   "ankle",
+   120,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "fthigh": 180,
+   "fshin": 180,
+   "upper": 182,
+   "fore": 182
+  },
+  "b": {
+   "thigh": 98,
+   "shin": 182,
+   "fthigh": 206,
+   "fshin": 266
+  },
+  "gear": [
+   [
+    "db",
+    "hand"
+   ]
+  ]
+ },
+ "leg_extension": {
+  "work": [
+   "thigh"
+  ],
+  "anchor": [
+   "hip",
+   84,
+   150
+  ],
+  "a": {
+   "torso": 352,
+   "thigh": 92,
+   "shin": 182,
+   "upper": 170,
+   "fore": 120
+  },
+  "b": {
+   "shin": 96
+  },
+  "gear": [
+   [
+    "seat",
+    84,
+    159
+   ],
+   [
+    "rest",
+    "hip",
+    352,
+    70
+   ],
+   [
+    "pad",
+    "ankle",
+    4,
+    0,
+    7
+   ]
+  ]
+ },
+ "sissy": {
+  "work": [
+   "thigh"
+  ],
+  "anchor": [
+   "ankle",
+   96,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 90,
+   "fore": 90
+  },
+  "b": {
+   "torso": 330,
+   "thigh": 128,
+   "shin": 232
+  }
+ },
+ "stacco_rumeno": {
+  "work": [
+   "back",
+   "thigh"
+  ],
+  "anchor": [
+   "ankle",
+   100,
+   192
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 180,
+   "fore": 180
+  },
+  "b": {
+   "torso": 80,
+   "thigh": 170,
+   "shin": 186
+  },
+  "gear": [
+   [
+    "bar",
+    "hand"
+   ]
+  ]
+ },
+ "hip_thrust": {
+  "work": [
+   "thigh"
+  ],
+  "anchor": [
+   "ankle",
+   150,
+   192
+  ],
+  "a": {
+   "torso": 300,
+   "thigh": 58,
+   "shin": 172,
+   "upper": 200,
+   "fore": 120
+  },
+  "b": {
+   "torso": 272,
+   "thigh": 98,
+   "shin": 176
+  },
+  "gear": [
+   [
+    "bench",
+    18,
+    64,
+    152
+   ],
+   [
+    "bar",
+    "hip"
+   ]
+  ]
+ },
+ "leg_curl": {
+  "work": [
+   "shin",
+   "thigh"
+  ],
+  "face": 270,
+  "anchor": [
+   "hip",
+   104,
+   142
+  ],
+  "a": {
+   "torso": 270,
+   "thigh": 90,
+   "shin": 90,
+   "upper": 200,
+   "fore": 260
+  },
+  "b": {
+   "shin": 10
+  },
+  "gear": [
+   [
+    "bench",
+    42,
+    172,
+    151
+   ],
+   [
+    "pad",
+    "ankle",
+    2,
+    -8,
+    6
+   ]
+  ]
+ },
+ "calf_piedi": {
+  "work": [
+   "shin"
+  ],
+  "anchor": [
+   "ankle",
+   98,
+   184
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 180,
+   "shin": 180,
+   "upper": 180,
+   "fore": 180,
+   "toe": 110
+  },
+  "b": {
+   "toe": 150,
+   "lift": 9
+  },
+  "gear": [
+   [
+    "step",
+    "ankle"
+   ],
+   [
+    "shoulderpad",
+    "sh"
+   ]
+  ]
+ },
+ "calf_seduto": {
+  "work": [
+   "shin"
+  ],
+  "anchor": [
+   "hip",
+   70,
+   150
+  ],
+  "a": {
+   "torso": 6,
+   "thigh": 92,
+   "shin": 180,
+   "upper": 150,
+   "fore": 100,
+   "toe": 110
+  },
+  "b": {
+   "toe": 150,
+   "lift": 7
+  },
+  "gear": [
+   [
+    "seat",
+    70,
+    159
+   ],
+   [
+    "pad",
+    "knee",
+    0,
+    -9,
+    7
+   ],
+   [
+    "step",
+    "ankle"
+   ]
+  ]
+ },
+ "crunch_cavo": {
+  "work": [
+   "abs"
+  ],
+  "anchor": [
+   "knee",
+   104,
+   190
+  ],
+  "a": {
+   "torso": 12,
+   "thigh": 180,
+   "shin": 270,
+   "upper": 10,
+   "fore": 200
+  },
+  "b": {
+   "torso": 112,
+   "upper": 100,
+   "fore": 280
+  },
+  "gear": [
+   [
+    "cable",
+    "hand",
+    "hand",
+    -18
+   ],
+   [
+    "rope",
+    "hand"
+   ]
+  ]
+ },
+ "leg_raise": {
+  "work": [
+   "abs"
+  ],
+  "anchor": [
+   "hand",
+   100,
+   -14
+  ],
+  "a": {
+   "torso": 0,
+   "thigh": 182,
+   "shin": 182,
+   "upper": 2,
+   "fore": 0
+  },
+  "b": {
+   "torso": 352,
+   "thigh": 84,
+   "shin": 90
+  },
+  "gear": [
+   [
+    "pullbar",
+    -14
+   ]
+  ]
+ }
+}
