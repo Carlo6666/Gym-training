@@ -10,7 +10,8 @@ function defaultData() {
     profile: {
       name: '', sex: 'M', age: 30, heightCm: 175, weightKg: 75.0, bodyFatPct: 15.0, level: 'INTERMEDIO', split: 'SPLIT_A',
       daysPerWeek: 4, responder: 'NORMALE', activityFactor: 1.55, oneRm: {}, barKg: 20.0,
-      plates: [25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25], onboarded: false
+      plates: [25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25], onboarded: false,
+      goal: 'MASSA', trainingDays: [0, 1, 3, 4], focus: [], equipment: ['BILANCIERE', 'MANUBRI', 'CAVI', 'PANCA', 'SBARRA', 'MACCHINE']
     },
     program: { phase: 0, meso: 0, week: 1, dayIndex: 0, startedAt: Date.now() },
     swaps: {}, custom: {}, oneOff: null, active: null, history: [], bodyWeight: [], version: 1
