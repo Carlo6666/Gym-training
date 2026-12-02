@@ -210,7 +210,7 @@ fun BarChart(values: List<Double>, labels: List<String>, modifier: Modifier = Mo
             values.forEachIndexed { i, v ->
                 val bh = (size.height * (v / max)).toFloat().coerceAtLeast(2f)
                 drawRoundRect(
-                    brush = if (i == n - 1) K.accentGradient else Brush.linearGradient(listOf(K.Surface2, Color(0xFF3A3A3A))),
+                    brush = if (i == n - 1) K.accentGradient else Brush.linearGradient(listOf(K.Surface2, Color(0xFF463C4D))),
                     topLeft = Offset(i * (bw + gap), size.height - bh),
                     size = Size(bw, bh),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(6.dp.toPx())

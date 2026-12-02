@@ -2,7 +2,8 @@
 const VERSION = 'kore-v1';
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'logic.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'brand/logo1.png', 'brand/symbol1.png'];
+  'brand/logo1.png', 'brand/symbol1.png',
+  'icons/icon-maskable-512.png', 'brand/lince-muso.png', 'brand/lince-saluto.gif', 'brand/lince-saluto-ferma.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

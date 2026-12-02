@@ -95,7 +95,7 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
         containerColor = K.Bg,
         bottomBar = {
             if (tabs.any { it.route == route }) {
-                NavigationBar(containerColor = Color(0xFF101010), tonalElevation = 0.dp) {
+                NavigationBar(containerColor = Color(0xFF150F18), tonalElevation = 0.dp) {
                     tabs.forEach { t ->
                         NavigationBarItem(
                             selected = route == t.route,
