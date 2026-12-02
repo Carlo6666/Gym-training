@@ -149,6 +149,31 @@ data class Session(
     val feeling: Int = 3
 )
 
+/** Valori scelti dall'utente per un esercizio della scheda. Il carico vale finché non lo registri in una seduta. */
+@Serializable
+data class RxOverride(
+    val sets: Int? = null,
+    val repMin: Int? = null,
+    val repMax: Int? = null,
+    val restSec: Int? = null,
+    val kg: Double? = null,
+    val exerciseId: String? = null,
+    val kgAt: Long = 0
+)
+
+@Serializable
+data class AddedSlot(val exerciseId: String, val category: Category)
+
+@Serializable
+data class DayCustom(
+    val order: List<String>? = null,
+    val added: Map<String, AddedSlot> = emptyMap(),
+    val rx: Map<String, RxOverride> = emptyMap()
+)
+
+@Serializable
+data class OneOff(val dayKey: String, val rx: Map<String, RxOverride> = emptyMap())
+
 @Serializable
 data class BodyWeightEntry(val epochDay: Long, val kg: Double)
 
@@ -158,6 +183,10 @@ data class AppData(
     val program: ProgramState = ProgramState(),
     /** slotKey -> exerciseId chosen by the user instead of the default. */
     val swaps: Map<String, String> = emptyMap(),
+    /** "SPLIT:giorno" -> scheda personalizzata dall'utente (ordine, esercizi aggiunti, serie/ripetizioni/kg). */
+    val custom: Map<String, DayCustom> = emptyMap(),
+    /** valori validi solo per la prossima seduta di un giorno ("Solo oggi"). */
+    val oneOff: OneOff? = null,
     val active: Session? = null,
     val history: List<Session> = emptyList(),
     val bodyWeight: List<BodyWeightEntry> = emptyList(),

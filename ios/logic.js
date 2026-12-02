@@ -142,17 +142,50 @@ const Program = {
     return rx;
   },
 
+  // Scheda personalizzata dall'utente: data.custom[dayKey] = { order, added, rx }.
+  // order: chiavi degli esercizi nell'ordine scelto (quelli tolti non ci sono); added: esercizi aggiunti;
+  // rx: per esercizio serie, ripetizioni, recupero e carico di partenza scelti dall'utente.
+  // data.oneOff = { dayKey, rx }: valori validi solo per la prossima seduta di quel giorno.
+  dayKey: (split, dayIndex) => `${split}:${dayIndex}`,
+  slots(data, dayIndex) {
+    const templates = this.templates(data.profile.split);
+    const t = templates[Math.min(templates.length - 1, Math.max(0, dayIndex))];
+    const c = data.custom && data.custom[this.dayKey(data.profile.split, dayIndex)];
+    if (!c || !Array.isArray(c.order)) return t.slots;
+    const base = Object.fromEntries(t.slots.map(sl => [sl.key, sl]));
+    const added = c.added || {};
+    return c.order.map(k => base[k] || (added[k] && Ex.find(added[k].exerciseId) ? { key: k, category: added[k].category, options: [added[k].exerciseId] } : null)).filter(Boolean);
+  },
+  overrides(data, dayIndex, slotKey) {
+    const key = this.dayKey(data.profile.split, dayIndex);
+    const c = data.custom && data.custom[key];
+    const always = (c && c.rx && c.rx[slotKey]) || null;
+    const once = data.oneOff && data.oneOff.dayKey === key && data.oneOff.rx ? data.oneOff.rx[slotKey] || null : null;
+    return { always, once };
+  },
+
   plan(data, dayIndex = data.program.dayIndex, week = data.program.week) {
     const p = data.profile, st = data.program;
     const templates = this.templates(p.split);
     const t = templates[Math.min(templates.length - 1, Math.max(0, dayIndex))];
     const deload = week >= this.WEEKS_PER_MESO;
-    const items = t.slots.map(slot => {
+    const items = this.slots(data, dayIndex).map(slot => {
       const ex = this.exerciseFor(slot, st.phase, data.swaps);
       const oneRm = ex.tracksOneRm && slot.category === 'BASE' ? (p.oneRm[ex.id] ?? null) : null;
-      const rx = this.prescription(slot.category, st.phase, st.meso, week, p.level, oneRm != null);
-      const [kg, why] = this.suggest(data, ex, rx, oneRm, deload);
-      return { slot, exercise: ex, rx, suggestedKg: kg, suggestionWhy: why };
+      let rx = this.prescription(slot.category, st.phase, st.meso, week, p.level, oneRm != null);
+      const { always, once } = this.overrides(data, dayIndex, slot.key);
+      const o = { ...(always || {}), ...(once || {}) };
+      if (o.sets) rx = { ...rx, sets: deload ? Math.max(1, Math.floor(o.sets / 2)) : o.sets };
+      if (o.repMax) rx = { ...rx, repMax: o.repMax, repMin: Math.min(o.repMin || rx.repMin, o.repMax) };
+      if (o.restSec) rx = { ...rx, restSec: o.restSec };
+      let [kg, why] = this.suggest(data, ex, rx, oneRm, deload);
+      const step = EQUIPMENT[ex.equipment].step;
+      if (once && once.kg != null && once.exerciseId === ex.id) { kg = once.kg; why = 'Carico scelto da te per oggi'; }
+      else if (always && always.kg != null && always.exerciseId === ex.id) {
+        const usedSince = data.history.some(h => h.startedAt > (always.kgAt || 0) && h.exercises.some(e => e.exerciseId === ex.id && e.sets.some(x => x.done && x.type === 'WORK')));
+        if (!usedSince) { kg = Calc.round(always.kg * (deload ? 0.85 : 1), step); why = deload ? 'Il tuo carico, -15% per lo scarico' : 'Carico di partenza scelto da te'; }
+      }
+      return { slot, exercise: ex, rx, suggestedKg: kg, suggestionWhy: why, custom: !!(always || once) };
     });
     return { template: t, items, deload };
   },

@@ -26,7 +26,9 @@ data class PlannedExercise(
     val exercise: Exercise,
     val rx: Prescription,
     val suggestedKg: Double?,
-    val suggestionWhy: String
+    val suggestionWhy: String,
+    /** true se l'utente ha cambiato serie, ripetizioni, recupero o carico di questo esercizio. */
+    val custom: Boolean = false
 )
 
 data class PlannedDay(val template: DayTemplate, val items: List<PlannedExercise>, val deload: Boolean)
@@ -281,15 +283,50 @@ object Program {
         val templates = templates(p.split)
         val t = templates[dayIndex.coerceIn(0, templates.size - 1)]
         val deload = week >= WEEKS_PER_MESO
-        val items = t.slots.map { slot ->
+        val items = slots(data, dayIndex).map { slot ->
             val ex = exerciseFor(slot, st.phase, data.swaps)
             // only real 1RM lifts in their main slot use percentages
             val oneRm = if (ex.tracksOneRm && slot.category == Category.BASE) p.oneRm[ex.id] else null
-            val rx = prescription(slot.category, st.phase, st.meso, week, p.level, oneRm != null)
-            val (kg, why) = suggest(data, ex, rx, oneRm, deload)
-            PlannedExercise(slot, ex, rx, kg, why)
+            var rx = prescription(slot.category, st.phase, st.meso, week, p.level, oneRm != null)
+            val key = dayKey(p.split, dayIndex)
+            val always = data.custom[key]?.rx?.get(slot.key)
+            val once = data.oneOff?.takeIf { it.dayKey == key }?.rx?.get(slot.key)
+            val sets = once?.sets ?: always?.sets
+            val repMax = once?.repMax ?: always?.repMax
+            val repMin = once?.repMin ?: always?.repMin
+            val rest = once?.restSec ?: always?.restSec
+            if (sets != null) rx = rx.copy(sets = if (deload) max(1, sets / 2) else sets)
+            if (repMax != null) rx = rx.copy(repMax = repMax, repMin = minOf(repMin ?: rx.repMin, repMax))
+            if (rest != null) rx = rx.copy(restSec = rest)
+            var (kg, why) = suggest(data, ex, rx, oneRm, deload)
+            if (once?.kg != null && once.exerciseId == ex.id) {
+                kg = once.kg; why = "Carico scelto da te per oggi"
+            } else if (always?.kg != null && always.exerciseId == ex.id) {
+                val usedSince = data.history.any { h ->
+                    h.startedAt > always.kgAt && h.exercises.any { e -> e.exerciseId == ex.id && e.sets.any { it.done && it.type == SetType.WORK } }
+                }
+                if (!usedSince) {
+                    kg = Calc.round(always.kg * if (deload) 0.85 else 1.0, ex.equipment.step)
+                    why = if (deload) "Il tuo carico, -15% per lo scarico" else "Carico di partenza scelto da te"
+                }
+            }
+            PlannedExercise(slot, ex, rx, kg, why, custom = always != null || once != null)
         }
         return PlannedDay(t, items, deload)
+    }
+
+    fun dayKey(split: SplitType, dayIndex: Int) = "${split.name}:$dayIndex"
+
+    /** Esercizi del giorno nell'ordine scelto dall'utente (o quelli del programma se non l'ha cambiato). */
+    fun slots(data: AppData, dayIndex: Int): List<Slot> {
+        val templates = templates(data.profile.split)
+        val t = templates[dayIndex.coerceIn(0, templates.size - 1)]
+        val c = data.custom[dayKey(data.profile.split, dayIndex)]
+        val order = c?.order ?: return t.slots
+        val base = t.slots.associateBy { it.key }
+        return order.mapNotNull { k ->
+            base[k] ?: c.added[k]?.takeIf { Exercises.find(it.exerciseId) != null }?.let { Slot(k, it.category, listOf(it.exerciseId)) }
+        }
     }
 
     private fun suggest(data: AppData, ex: Exercise, rx: Prescription, oneRm: Double?, deload: Boolean): Pair<Double?, String> {

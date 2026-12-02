@@ -13,7 +13,7 @@ function defaultData() {
       plates: [25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25], onboarded: false
     },
     program: { phase: 0, meso: 0, week: 1, dayIndex: 0, startedAt: Date.now() },
-    swaps: {}, active: null, history: [], bodyWeight: [], version: 1
+    swaps: {}, custom: {}, oneOff: null, active: null, history: [], bodyWeight: [], version: 1
   };
 }
 
@@ -26,6 +26,8 @@ function normalize(raw) {
   out.profile.oneRm = { ...(out.profile.oneRm || {}) };
   out.program = { ...d.program, ...(raw.program || {}) };
   out.swaps = { ...(raw.swaps || {}) };
+  out.custom = raw.custom && typeof raw.custom === 'object' ? raw.custom : {};
+  out.oneOff = raw.oneOff && typeof raw.oneOff === 'object' ? raw.oneOff : null;
   out.history = Array.isArray(raw.history) ? raw.history.map(normSession) : [];
   out.active = raw.active ? normSession(raw.active) : null;
   out.bodyWeight = Array.isArray(raw.bodyWeight) ? raw.bodyWeight.filter(e => e && e.epochDay != null && e.kg > 0) : [];
@@ -407,6 +409,7 @@ function startSession(dayIndex) {
   const st = data.program;
   update(d => {
     d.active = { id: Date.now(), title: plan.template.name + (plan.deload ? ' · Scarico' : ''), startedAt: Date.now(), endedAt: null, phase: st.phase, meso: st.meso, week: st.week, dayIndex, exercises, notes: '', feeling: 3 };
+    if (d.oneOff && d.oneOff.dayKey === Program.dayKey(d.profile.split, dayIndex)) d.oneOff = null;
   });
 }
 

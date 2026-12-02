@@ -82,6 +82,7 @@ fun ExerciseDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
                 Pill(ex.equipment.label, K.Muted)
             }
             if (ex.secondary.isNotEmpty()) Text("Sinergici: " + ex.secondary.joinToString { it.label }, color = K.Muted, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+            if (Figures.has(ctx, ex.id)) SideViewPanel(ex.id)
             SectionTitle("Esecuzione")
             KCard { ex.cues.forEach { BulletText(it) } }
             SectionTitle("Come usarlo")

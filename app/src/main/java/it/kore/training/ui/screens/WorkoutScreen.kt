@@ -216,7 +216,14 @@ private fun ExerciseCard(vm: AppViewModel, nav: NavHostController, data: AppData
             IconButton(onClick = { nav.navigate("exercise/${ex.id}") }, Modifier.size(32.dp)) { Icon(Icons.Filled.Info, "Dettagli", tint = K.Muted) }
             IconButton(onClick = onSwap, Modifier.size(32.dp)) { Icon(Icons.Filled.SwapHoriz, "Sostituisci", tint = K.Muted) }
         }
-        Text(ex.name, style = MaterialTheme.typography.titleLarge, color = if (allDone) K.Muted else K.Text)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { nav.navigate("exercise/${ex.id}") }, horizontalAlignment = Alignment.CenterHorizontally) {
+                FigTile(ex.id, 60)
+                Text("Esecuzione", color = K.Accent, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(ex.name, style = MaterialTheme.typography.titleLarge, color = if (allDone) K.Muted else K.Text, modifier = Modifier.weight(1f))
+        }
         Spacer(Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Pill("${e.sets.count { it.type == SetType.WORK }}×${if (e.repMin == e.repMax) "${e.repMin}" else "${e.repMin}-${e.repMax}"}", K.Text)
@@ -239,6 +246,7 @@ private fun ExerciseCard(vm: AppViewModel, nav: NavHostController, data: AppData
             Spacer(Modifier.height(4.dp))
             Text("Ultima volta: $it", color = K.Accent2, fontSize = 12.sp)
         }
+        CurrentSetPanel(vm, ei, e)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
             Text("SERIE", Modifier.width(52.dp), fontSize = 10.sp, color = K.Muted, fontWeight = FontWeight.Bold)
