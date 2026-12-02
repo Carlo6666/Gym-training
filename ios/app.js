@@ -224,7 +224,9 @@ function render(routeChanged = false) {
 // =============================================================================== HOME
 VIEWS.home = () => {
   const st = data.program;
-  const plan = Program.plan(data);
+  const nDays = Program.templates(data.profile.split).length;
+  const sel = data.active ? data.active.dayIndex : Math.min(nDays - 1, ui.homeDay ?? st.dayIndex);
+  const plan = Program.plan(data, sel);
   const phase = PHASES[st.phase];
   const ws = weekStartDay(todayEpochDay());
   const thisWeek = data.history.filter(s => epochDayOf(s.startedAt) >= ws).length;
@@ -247,11 +249,13 @@ VIEWS.home = () => {
   if (awayDays >= 7) {
     h += `<div class="comeback mt14"><img class="lynx-face" src="brand/lince-muso.png" alt="La lince di KORE"><div><b>Bentornato! Sono passati ${awayDays} giorni.</b><span>Ripartiamo da qui: oggi ascolta il corpo e, se serve, scala un po' i carichi suggeriti.</span></div></div>`;
   }
-  h += section(data.active ? 'Allenamento in corso' : 'Prossimo allenamento');
+  h += section(data.active ? 'Allenamento in corso' : (sel === st.dayIndex ? 'Prossimo allenamento' : 'Allenamento scelto da te'));
+  h += `<div class="day-pick" role="tablist" aria-label="Scegli il giorno">${Program.templates(data.profile.split).map((t, i) =>
+    `<button role="tab" aria-selected="${i === sel}" class="${i === sel ? 'on' : ''}" data-a="homeDay" data-v="${i}"><small>Giorno ${i + 1}${i === st.dayIndex ? ' ·  prossimo' : ''}</small><b>${esc(t.name)}</b></button>`).join('')}</div>`;
   h += card(`<div class="row"><div class="grow"><h3 class="h-sm">${esc(data.active ? data.active.title : plan.template.name)}</h3><p class="muted">${esc(plan.template.muscles)}</p></div>
       <div class="badge-grad">${icon('dumbbell')}</div></div><div class="mt12">
       ${plan.items.map(pe => `<div class="row plan-li">${pill(CATEGORIES[pe.slot.category].short, catColor(pe.slot.category))}<span class="grow ell">${esc(pe.exercise.name)}</span><span class="muted t13">${pe.rx.sets}×${Program.repsLabel(pe.rx)}</span></div>`).join('')}
-      </div><div class="mt14">${gradBtn(data.active ? 'Riprendi allenamento' : 'Inizia allenamento', `data-a="startWorkout" data-v="${st.dayIndex}"`)}</div>`, { highlight: true });
+      </div><div class="mt14">${gradBtn(data.active ? 'Riprendi allenamento' : 'Inizia allenamento', `data-a="startWorkout" data-v="${sel}"`)}</div>`, { highlight: true });
 
   h += section('Questa settimana');
   h += `<div class="stats">${stat(`${thisWeek}/${data.profile.daysPerWeek}`, 'Sedute', true)}${stat(streak, 'Settimane di fila')}${stat(data.history.length, 'Totale sedute')}</div>`;
@@ -434,8 +438,8 @@ function finishSession(notes, feeling) {
     }
   });
   update(d => {
-    const np = Program.advance(d.program, d.profile.split);
-    if (s.dayIndex === d.program.dayIndex) d.program = np;
+    // si riparte dal giorno dopo quello appena fatto (anche se hai scelto tu un altro giorno)
+    d.program = Program.advance({ ...d.program, dayIndex: s.dayIndex }, d.profile.split);
     d.active = null; d.history.push(finished); d.profile.oneRm = newOneRm;
   });
   ui.summary = { title: s.title, minutes: Math.floor((finished.endedAt - s.startedAt) / 60000), sets: Stats.setCount(finished), tonnage: Stats.volume(finished), records: [...new Set(records)] };
@@ -810,6 +814,13 @@ function renderOverlay() {
     case 'menu':
       html = dlg('', `<button class="menu-item" data-a="freeTimer">Timer libero 90"</button><button class="menu-item" style="color:var(--bad)" data-a="discardAsk">Annulla allenamento</button>`, btn('Chiudi', 'data-a="closeModal"', 'var(--text)'));
       break;
+    case 'switchDay': {
+      const t = Program.templates(data.profile.split)[m.di];
+      const done = data.active.exercises.some(e => e.sets.some(x => x.done));
+      html = dlg(`Passare a ${esc(t.name)}?`, `<p>Hai già iniziato <b>${esc(data.active.title)}</b>. ${done ? 'Se passi al Giorno ' + (m.di + 1) + ', le serie fatte finora non vengono salvate.' : 'Non hai ancora fatto serie: la chiudo e apro il Giorno ' + (m.di + 1) + '.'}</p>`,
+        btn('Indietro', 'data-a="closeModal"', 'var(--text)') + btn(`Passa a ${esc(t.name)}`, `data-a="switchDo" data-v="${m.di}"`, 'var(--accent2)'));
+      break;
+    }
     case 'discard':
       html = dlg("Annullare l'allenamento?", '<p>La seduta non verrà salvata e il programma non avanzerà.</p>', btn('Indietro', 'data-a="closeModal"', 'var(--text)') + btn('Annulla seduta', 'data-a="discard"', 'var(--bad)'));
       break;
@@ -902,6 +913,16 @@ const actions = {
   workoutMenu: () => openModal({ type: 'menu' }),
   freeTimer: () => { closeModal(); startRest(90); },
   discardAsk: () => openModal({ type: 'discard' }),
+  homeDay: el => {
+    const di = +el.dataset.v;
+    if (data.active && data.active.dayIndex !== di) { openModal({ type: 'switchDay', di }); return; }
+    ui.homeDay = di; render();
+  },
+  switchDo: el => {
+    const di = +el.dataset.v;
+    skipRest(); update(d => { d.active = null; }); ui.modal = null; ui.homeDay = di;
+    startSession(di); requestWakeLock(); go('workout');
+  },
   discard: () => { skipRest(); update(d => { d.active = null; }); ui.modal = null; releaseWakeLock(); go('home'); },
   finishAsk: () => openModal({ type: 'finish', notes: data.active.notes || '', feeling: data.active.feeling || 3 }),
   feeling: el => { ui.modal.feeling = +el.dataset.v; document.querySelectorAll('.emojis button').forEach((b, i) => b.classList.toggle('on', i + 1 === ui.modal.feeling)); },

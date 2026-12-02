@@ -26,7 +26,7 @@ VIEWS.day = arg => {
     <div class="grow"><b>${esc(pe.exercise.name)}</b><div class="xchips"><span>${pe.rx.sets} × ${Program.repsLabel(pe.rx)}</span><span>${kgLabel(pe)}</span></div>${pe.custom ? '<small class="accent">Modificato da te</small>' : ''}</div>
     <span class="letter">${LETTERS[i]}</span></button>`).join('');
   h += `<div style="height:96px"></div></div>`;
-  const cta = data.active ? (isActive ? `<button class="cta" data-a="go" data-v="workout">Riprendi allenamento</button>` : `<p class="muted t12 center">Hai già un allenamento in corso.</p>`)
+  const cta = data.active ? (isActive ? `<button class="cta" data-a="go" data-v="workout">Riprendi allenamento</button>` : `<button class="cta" data-a="homeDay" data-v="${di}">Passa a questo allenamento</button><p class="muted t12 center mt6">Hai già iniziato ${esc(data.active.title)}.</p>`)
     : `<button class="cta" data-a="startWorkout" data-v="${di}">Inizia allenamento</button>`;
   return h + `<div class="foot-cta">${cta}</div>`;
 };
@@ -286,7 +286,8 @@ exerciseCard = function (e, ei, startedAt) {
 const _homeView = VIEWS.home;
 VIEWS.home = () => {
   const h = _homeView();
-  const di = data.active ? data.active.dayIndex : data.program.dayIndex;
+  const n = Program.templates(data.profile.split).length;
+  const di = data.active ? data.active.dayIndex : Math.min(n - 1, ui.homeDay ?? data.program.dayIndex);
   const link = `<button class="text-btn accent wide" data-a="openDay" data-v="${di}">${icon('edit')} Vedi e modifica la scheda</button>`;
   const i = h.indexOf('<button class="grad-btn"');
   if (i < 0) return h;

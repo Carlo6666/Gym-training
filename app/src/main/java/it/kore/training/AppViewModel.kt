@@ -202,6 +202,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         repo.update { it.copy(active = null) }
     }
 
+    /** Chiude la seduta in corso senza salvarla e inizia quella del giorno [dayIndex]. */
+    fun switchSession(dayIndex: Int) {
+        discardSession()
+        startSession(dayIndex)
+    }
+
     fun finishSession() {
         skipRest()
         val d = data.value
@@ -228,10 +234,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             it.copy(
                 active = null,
                 history = it.history + finished,
-                program = Program.advance(it.program, it.profile.split).let { np ->
-                    // only advance if the session done was the scheduled one
-                    if (s.dayIndex == it.program.dayIndex) np else it.program
-                },
+                // si riparte dal giorno dopo quello appena fatto (anche se l'utente ha scelto un altro giorno)
+                program = Program.advance(it.program.copy(dayIndex = s.dayIndex), it.profile.split),
                 profile = it.profile.copy(oneRm = newOneRm)
             )
         }

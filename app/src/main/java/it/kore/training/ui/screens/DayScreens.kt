@@ -94,6 +94,8 @@ fun DayScreen(vm: AppViewModel, nav: NavHostController, di0: Int) {
     val di = di0.coerceIn(0, n - 1)
     val plan = remember(data, di) { Program.plan(data, di) }
     val active = data.active
+    var switchTo by remember { mutableStateOf(false) }
+    if (switchTo) SwitchDayDialog(vm, data, di, onDismiss = { switchTo = false }) { switchTo = false; nav.navigate("workout") }
     Column(Modifier.fillMaxSize()) {
         KTopBar("Giorno ${di + 1} · ${plan.template.name}", onBack = { nav.popBackStack() }) {
             TextButton(onClick = { nav.navigate("dayEdit/$di") }) {
@@ -130,7 +132,10 @@ fun DayScreen(vm: AppViewModel, nav: NavHostController, di0: Int) {
             when {
                 active == null -> OrangeButton("Inizia allenamento", Icons.Filled.PlayArrow) { vm.startSession(di); nav.navigate("workout") }
                 active.dayIndex == di -> OrangeButton("Riprendi allenamento", Icons.Filled.PlayArrow) { nav.navigate("workout") }
-                else -> Text("Hai già un allenamento in corso.", color = K.Muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth())
+                else -> {
+                    OrangeButton("Passa a questo allenamento") { switchTo = true }
+                    Text("Hai già iniziato ${active.title}.", color = K.Muted, fontSize = 12.sp, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+                }
             }
         }
     }
