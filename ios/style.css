@@ -382,3 +382,12 @@ a.tier-btn, .contact .out-btn { width: 100%; text-decoration: none; }
 .cur-set .stp { min-width: 0; }
 .cur-set .stp button { width: 44px; height: 44px; }
 .cur-set .cta { min-height: 52px; }
+
+/* scelta del giorno nella Home */
+.day-pick { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px; scrollbar-width: none; }
+.day-pick::-webkit-scrollbar { display: none; }
+.day-pick button { flex: 0 0 auto; text-align: left; padding: 9px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.day-pick button small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+.day-pick button b { font-size: 15px; }
+.day-pick button.on { background: var(--accent); border-color: var(--accent); color: #1B1209; }
+.day-pick button.on small { color: #1B1209; opacity: .75; }

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,7 +40,11 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
     val data by vm.data.collectAsState()
     val summary by vm.summary.collectAsState()
     val st = data.program
-    val plan = remember(data) { Program.plan(data) }
+    val nDays = Program.templates(data.profile.split).size
+    var homeDay by rememberSaveable { mutableStateOf<Int?>(null) }
+    val sel = data.active?.dayIndex ?: minOf(nDays - 1, homeDay ?: st.dayIndex)
+    val plan = remember(data, sel) { Program.plan(data, sel) }
+    var switchTo by remember { mutableStateOf<Int?>(null) }
     val phase = Program.phases[st.phase]
     val thisWeek = remember(data.history) {
         val ws = Stats.weekStart(LocalDate.now())
@@ -105,7 +111,12 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
             }
 
             // ---------- next workout
-            SectionTitle(if (data.active != null) "Allenamento in corso" else "Prossimo allenamento")
+            SectionTitle(if (data.active != null) "Allenamento in corso" else if (sel == st.dayIndex) "Prossimo allenamento" else "Allenamento scelto da te")
+            switchTo?.let { di -> SwitchDayDialog(vm, data, di, onDismiss = { switchTo = null }) { switchTo = null; homeDay = di; nav.navigate("workout") } }
+            DayPicker(data, sel, st.dayIndex) { di ->
+                if (data.active != null && data.active?.dayIndex != di) switchTo = di else homeDay = di
+            }
+            Spacer(Modifier.height(10.dp))
             KCard(highlight = true) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -128,10 +139,10 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                 }
                 Spacer(Modifier.height(14.dp))
                 GradientButton(if (data.active != null) "Riprendi allenamento" else "Inizia allenamento") {
-                    if (data.active == null) vm.startSession(st.dayIndex)
+                    if (data.active == null) vm.startSession(sel)
                     nav.navigate("workout")
                 }
-                TextButton(onClick = { nav.navigate("day/${data.active?.dayIndex ?: st.dayIndex}") }, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = { nav.navigate("day/$sel") }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Edit, null, tint = K.Accent, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Vedi e modifica la scheda", color = K.Accent, fontWeight = FontWeight.Bold)
@@ -346,4 +357,45 @@ fun ProfileForm(initial: Profile, buttonText: String, onSave: (Profile) -> Unit)
         }
         Spacer(Modifier.height(32.dp))
     }
+}
+
+
+/** Giorni del programma in fila: si può partire da quello che si vuole. */
+@Composable
+fun DayPicker(data: AppData, sel: Int, next: Int, onPick: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Program.templates(data.profile.split).forEachIndexed { i, t ->
+            val on = i == sel
+            Column(
+                Modifier.clip(RoundedCornerShape(14.dp))
+                    .background(if (on) K.Accent else K.Surface)
+                    .border(1.dp, if (on) K.Accent else K.Line, RoundedCornerShape(14.dp))
+                    .clickable { onPick(i) }
+                    .padding(horizontal = 14.dp, vertical = 9.dp)
+            ) {
+                Text("Giorno ${i + 1}" + if (i == next) " · prossimo" else "", fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (on) Color(0xFF1B1209).copy(alpha = 0.75f) else K.Muted)
+                Text(t.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (on) Color(0xFF1B1209) else K.Text)
+            }
+        }
+    }
+}
+
+/** Conferma per lasciare la seduta in corso e iniziare un altro giorno. */
+@Composable
+fun SwitchDayDialog(vm: AppViewModel, data: AppData, di: Int, onDismiss: () -> Unit, onDone: () -> Unit) {
+    val active = data.active ?: return
+    val t = Program.templates(data.profile.split)[di]
+    val done = active.exercises.any { e -> e.sets.any { it.done } }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = K.Surface,
+        title = { Text("Passare a ${t.name}?") },
+        text = {
+            Text("Hai già iniziato ${active.title}. " + if (done) "Se passi al Giorno ${di + 1}, le serie fatte finora non vengono salvate."
+                else "Non hai ancora fatto serie: la chiudo e apro il Giorno ${di + 1}.")
+        },
+        confirmButton = { TextButton(onClick = { vm.switchSession(di); onDone() }) { Text("Passa a ${t.name}", color = K.Accent2) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Indietro", color = K.Text) } }
+    )
 }
