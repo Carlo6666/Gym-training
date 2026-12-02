@@ -1,7 +1,7 @@
 <resources>
     <style name="Theme.Kore" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#FF0A0A0A</item>
-        <item name="android:statusBarColor">#FF0A0A0A</item>
-        <item name="android:navigationBarColor">#FF0A0A0A</item>
+        <item name="android:windowBackground">#FF110D14</item>
+        <item name="android:statusBarColor">#FF110D14</item>
+        <item name="android:navigationBarColor">#FF110D14</item>
     </style>
 </resources>

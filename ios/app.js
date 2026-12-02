@@ -231,7 +231,7 @@ VIEWS.home = () => {
   const last = [...data.history].sort((a, b) => b.startedAt - a.startedAt)[0];
   const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 
-  let h = `<div class="hero"><div class="row"><img class="sym-sm" src="brand/symbol1.png" alt=""><span class="logo">KORE</span><span class="grow"></span>${pill(`${phase.short} · SETT. ${st.week}/${Program.WEEKS_PER_MESO}`)}</div>
+  let h = `<div class="hero"><div class="row"><img class="sym-sm lynx-face" src="brand/lince-muso.png" alt=""><span class="logo">KORE</span><span class="grow"></span>${pill(`${phase.short} · SETT. ${st.week}/${Program.WEEKS_PER_MESO}`)}</div>
     <p class="muted mt18">${data.profile.name.trim() ? `Ciao ${esc(data.profile.name.trim())},` : 'Pronto ad allenarti?'}</p>
     <h2 class="headline">${plan.deload ? 'Settimana di scarico' : esc(phase.name)}</h2>
     <p class="muted small mt6">Mesociclo ${st.meso + 1}/${Program.MESO_PER_PHASE} · Microciclo ${abs} di ${Program.totalWeeks}</p>
@@ -241,6 +241,10 @@ VIEWS.home = () => {
     h += `<div class="install">${icon('share')}<div><b>Installa KORE sull'iPhone</b><span>In Safari tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>. Così l'app funziona anche offline e i dati restano al sicuro sul telefono.</span></div><button class="icon-btn" data-a="hideInstall" aria-label="Chiudi">${icon('close')}</button></div>`;
   }
 
+  const awayDays = last && !data.active ? Math.floor((Date.now() - (last.endedAt || last.startedAt)) / 86400000) : 0;
+  if (awayDays >= 7) {
+    h += `<div class="comeback mt14"><img class="lynx-face" src="brand/lince-muso.png" alt="La lince di KORE"><div><b>Bentornato! Sono passati ${awayDays} giorni.</b><span>Ripartiamo da qui: oggi ascolta il corpo e, se serve, scala un po' i carichi suggeriti.</span></div></div>`;
+  }
   h += section(data.active ? 'Allenamento in corso' : 'Prossimo allenamento');
   h += card(`<div class="row"><div class="grow"><h3 class="h-sm">${esc(data.active ? data.active.title : plan.template.name)}</h3><p class="muted">${esc(plan.template.muscles)}</p></div>
       <div class="badge-grad">${icon('dumbbell')}</div></div><div class="mt12">
@@ -317,7 +321,10 @@ function readForm() {
   };
 }
 
-VIEWS.onboarding = () => `<div class="hero big-hero"><img class="brand-logo" src="brand/logo1.png" alt="Secret Luxury Wellness"><span class="logo xl">KORE</span><p class="muted">Allenati con metodo. Misura. Progredisci.</p>
+// lince che saluta: animata, ferma se l'utente ha attivato «Riduci movimento»
+const lynxWave = () => `<picture class="lynx-wave"><source srcset="brand/lince-saluto-ferma.png" media="(prefers-reduced-motion: reduce)"><img src="brand/lince-saluto.gif" alt="La lince di KORE saluta con la zampa"></picture>`;
+
+VIEWS.onboarding = () => `<div class="hero big-hero">${lynxWave()}<span class="logo xl">KORE</span><h2 class="headline mt8">Ciao, io ti seguo in palestra.</h2><p class="muted mt6">Allenati con metodo. Misura. Progredisci.</p>
   <p class="mt14">Un programma annuale in 3 fasi che adatta carichi, serie e recuperi al tuo livello e ai tuoi massimali.</p>
   <button class="out-btn mt14" data-a="importBackup">Hai un backup dell'app Android? Importalo</button></div>` + profileForm('Crea il mio programma');
 
@@ -785,7 +792,7 @@ function renderOverlay() {
   switch (m.type) {
     case 'summary': {
       const s = ui.summary;
-      html = dlg(`<span class="accent">${icon('trophy')}</span><br>Allenamento completato`, kv('Seduta', s.title) + kv('Durata', `${s.minutes} min`) + kv('Serie allenanti', String(s.sets)) + kv('Tonnellaggio', `${fmtKgInt(s.tonnage)} kg`) +
+      html = dlg(s.records.length ? `<span class="lynx-record"><img src="brand/lince-muso.png" alt="La lince di KORE festeggia"><span>${icon('trophy')}</span></span><br>Nuovo record!` : `<span class="accent">${icon('trophy')}</span><br>Allenamento completato`, kv('Seduta', s.title) + kv('Durata', `${s.minutes} min`) + kv('Serie allenanti', String(s.sets)) + kv('Tonnellaggio', `${fmtKgInt(s.tonnage)} kg`) +
         (s.records.length ? `<p class="accent xb mt8">Record</p>${s.records.map(bullet).join('')}` : ''), btn('Grande!', 'data-a="closeSummary"'));
       break;
     }

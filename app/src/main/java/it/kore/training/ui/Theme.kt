@@ -12,21 +12,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 object K {
-    val Bg = Color(0xFF0A0A0A)
-    val Surface = Color(0xFF151515)
-    val Surface2 = Color(0xFF1E1E1E)
-    val Line = Color(0xFF2A2A2A)
-    val Accent = Color(0xFFD4AF63)
-    val Accent2 = Color(0xFFE8823A)
-    val Text = Color(0xFFF5F5F5)
-    val Muted = Color(0xFF9A9A9A)
-    val Good = Color(0xFF3DDC84)
+    val Bg = Color(0xFF110D14)
+    val Surface = Color(0xFF1C1720)
+    val Surface2 = Color(0xFF28212E)
+    val Line = Color(0xFF3A3140)
+    val Accent = Color(0xFFF2B544)
+    val Accent2 = Color(0xFFFF7A30)
+    val Text = Color(0xFFF6F1EA)
+    val Muted = Color(0xFFB9AEBD)
+    val Good = Color(0xFF7FD6A4)
     val Warn = Color(0xFFFFC23D)
-    val Bad = Color(0xFFFF4D4D)
+    val Bad = Color(0xFFFF8A80)
     val Blue = Color(0xFF4DA3FF)
 
-    val accentGradient = Brush.linearGradient(listOf(Color(0xFFA8803A), Color(0xFFE9CF8A), Color(0xFFB8904A)))
-    val heroGradient = Brush.verticalGradient(listOf(Color(0xFF241B0C), Bg))
+    val accentGradient = Brush.linearGradient(listOf(Color(0xFFD98F1F), Color(0xFFFFD27A), Color(0xFFE9A23B)))
+    val heroGradient = Brush.verticalGradient(listOf(Color(0xFF2A1C14), Bg))
 }
 
 private val scheme = darkColorScheme(

@@ -51,7 +51,7 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
         Box(Modifier.fillMaxWidth().background(K.heroGradient).padding(20.dp)) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.drawable.brand_symbol), null, Modifier.size(30.dp))
+                    LynxFace(size = 30.dp)
                     Spacer(Modifier.width(8.dp))
                     Text("KORE", fontWeight = FontWeight.Black, fontSize = 22.sp, color = K.Accent, letterSpacing = 4.sp)
                     Spacer(Modifier.weight(1f))
@@ -81,6 +81,29 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
         }
 
         Column(Modifier.padding(horizontal = 16.dp)) {
+            // ---------- rientro dopo una pausa (lince)
+            val last = data.history.maxByOrNull { it.startedAt }
+            val awayDays = if (last != null && data.active == null)
+                ((System.currentTimeMillis() - (last.endedAt ?: last.startedAt)) / 86_400_000L).toInt() else 0
+            if (awayDays >= 7) {
+                Spacer(Modifier.height(14.dp))
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(K.Surface)
+                        .border(1.dp, K.Accent.copy(alpha = 0.45f), RoundedCornerShape(20.dp)).padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    LynxFace(size = 64.dp, description = "La lince di KORE")
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text("Bentornato! Sono passati $awayDays giorni.", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text(
+                            "Ripartiamo da qui: oggi ascolta il corpo e, se serve, scala un po' i carichi suggeriti.",
+                            color = K.Muted, fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+
             // ---------- next workout
             SectionTitle(if (data.active != null) "Allenamento in corso" else "Prossimo allenamento")
             KCard(highlight = true) {
@@ -149,8 +172,8 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
         AlertDialog(
             onDismissRequest = { vm.clearSummary() },
             confirmButton = { TextButton(onClick = { vm.clearSummary() }) { Text("Grande!", color = K.Accent) } },
-            icon = { Icon(Icons.Filled.EmojiEvents, null, tint = K.Accent) },
-            title = { Text("Allenamento completato") },
+            icon = { if (s.records.isNotEmpty()) LynxRecord() else Icon(Icons.Filled.EmojiEvents, null, tint = K.Accent) },
+            title = { Text(if (s.records.isNotEmpty()) "Nuovo record!" else "Allenamento completato") },
             text = {
                 Column {
                     KeyValue("Seduta", s.title)
@@ -200,9 +223,11 @@ fun OnboardingScreen(vm: AppViewModel, onDone: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().background(K.heroGradient).padding(24.dp)) {
             Column {
-                Image(painterResource(R.drawable.brand_logo), "Secret Luxury Wellness", Modifier.width(150.dp))
-                Spacer(Modifier.height(12.dp))
+                LynxWave(Modifier.align(Alignment.CenterHorizontally))
+                Spacer(Modifier.height(14.dp))
                 Text("KORE", fontWeight = FontWeight.Black, fontSize = 40.sp, color = K.Accent, letterSpacing = 8.sp)
+                Text("Ciao, io ti seguo in palestra.", style = MaterialTheme.typography.headlineSmall)
+                Spacer(Modifier.height(4.dp))
                 Text("Allenati con metodo. Misura. Progredisci.", color = K.Muted)
                 Spacer(Modifier.height(14.dp))
                 Text(

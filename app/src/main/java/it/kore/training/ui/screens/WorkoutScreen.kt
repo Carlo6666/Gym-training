@@ -179,7 +179,7 @@ private fun RestBar(t: it.kore.training.RestTimer, now: Long, vm: AppViewModel) 
     val left = ((t.endAt - now) / 1000).coerceAtLeast(0)
     val progress = (t.endAt - now).toFloat() / (t.total * 1000f)
     Row(
-        Modifier.fillMaxWidth().background(Color(0xFF121212)).border(1.dp, K.Line)
+        Modifier.fillMaxWidth().background(Color(0xFF17121B)).border(1.dp, K.Line)
             .navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
