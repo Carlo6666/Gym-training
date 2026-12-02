@@ -98,7 +98,12 @@ data class Profile(
     val oneRm: Map<String, Double> = emptyMap(),
     val barKg: Double = 20.0,
     val plates: List<Double> = listOf(25.0, 20.0, 15.0, 10.0, 5.0, 2.5, 1.25),
-    val onboarded: Boolean = false
+    val onboarded: Boolean = false,
+    /** Risposte del primo avvio: obiettivo, giorni della settimana (0 = lunedì), muscoli da curare di più, attrezzi. */
+    val goal: String = "MASSA",
+    val trainingDays: List<Int> = listOf(0, 1, 3, 4),
+    val focus: List<String> = emptyList(),
+    val equipment: List<String> = listOf("BILANCIERE", "MANUBRI", "CAVI", "PANCA", "SBARRA", "MACCHINE")
 )
 
 /** Where the athlete is in the periodisation. */
