@@ -52,136 +52,9 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
     }
     val streak = remember(data.history) { Stats.streakWeeks(data.history) }
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        // ---------- hero
-        Box(Modifier.fillMaxWidth().background(K.heroGradient).padding(20.dp)) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LynxFace(size = 30.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text("KORE", fontWeight = FontWeight.Black, fontSize = 22.sp, color = K.Accent, letterSpacing = 4.sp)
-                    Spacer(Modifier.weight(1f))
-                    Pill("${phase.short} · SETT. ${st.week}/${Program.WEEKS_PER_MESO}")
-                }
-                Spacer(Modifier.height(18.dp))
-                Text(
-                    if (data.profile.name.isBlank()) "Pronto ad allenarti?" else "Ciao ${data.profile.name},",
-                    color = K.Muted
-                )
-                Text(
-                    if (plan.deload) "Settimana di scarico" else phase.name,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Mesociclo ${st.meso + 1}/${Program.MESO_PER_PHASE} · Microciclo ${Program.absoluteWeek(st)} di ${Program.totalWeeks}",
-                    color = K.Muted, style = MaterialTheme.typography.bodySmall
-                )
-                Spacer(Modifier.height(10.dp))
-                LinearProgressIndicator(
-                    progress = { Program.absoluteWeek(st).toFloat() / Program.totalWeeks },
-                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
-                    color = K.Accent, trackColor = K.Surface2
-                )
-            }
-        }
-
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            // ---------- rientro dopo una pausa (lince)
-            val last = data.history.maxByOrNull { it.startedAt }
-            val awayDays = if (last != null && data.active == null)
-                ((System.currentTimeMillis() - (last.endedAt ?: last.startedAt)) / 86_400_000L).toInt() else 0
-            if (awayDays >= 7) {
-                Spacer(Modifier.height(14.dp))
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(K.Surface)
-                        .border(1.dp, K.Accent.copy(alpha = 0.45f), RoundedCornerShape(20.dp)).padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    LynxFace(size = 64.dp, description = "La lince di KORE")
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("Bentornato! Sono passati $awayDays giorni.", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                        Text(
-                            "Ripartiamo da qui: oggi ascolta il corpo e, se serve, scala un po' i carichi suggeriti.",
-                            color = K.Muted, fontSize = 13.sp
-                        )
-                    }
-                }
-            }
-
-            // ---------- next workout
-            SectionTitle(if (data.active != null) "Allenamento in corso" else if (sel == st.dayIndex) "Prossimo allenamento" else "Allenamento scelto da te")
-            switchTo?.let { di -> SwitchDayDialog(vm, data, di, onDismiss = { switchTo = null }) { switchTo = null; homeDay = di; nav.navigate("workout") } }
-            DayPicker(data, sel, st.dayIndex) { di ->
-                if (data.active != null && data.active?.dayIndex != di) switchTo = di else homeDay = di
-            }
-            Spacer(Modifier.height(10.dp))
-            KCard(highlight = true) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(data.active?.title ?: plan.template.name, style = MaterialTheme.typography.headlineSmall)
-                        Text(plan.template.muscles, color = K.Muted)
-                    }
-                    Box(
-                        Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(K.accentGradient),
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Filled.FitnessCenter, null, tint = Color.Black) }
-                }
-                Spacer(Modifier.height(12.dp))
-                plan.items.forEach { pe ->
-                    Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Pill(pe.slot.category.short, if (pe.slot.category == Category.BASE) K.Accent else if (pe.slot.category == Category.COMPLEMENTARE) K.Blue else K.Good)
-                        Spacer(Modifier.width(8.dp))
-                        Text(pe.exercise.name, Modifier.weight(1f), maxLines = 1)
-                        Text("${pe.rx.sets}×${pe.rx.repsLabel}", color = K.Muted, fontSize = 13.sp)
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-                GradientButton(if (data.active != null) "Riprendi allenamento" else "Inizia allenamento") {
-                    if (data.active == null) vm.startSession(sel)
-                    nav.navigate("workout")
-                }
-                TextButton(onClick = { nav.navigate("day/$sel") }, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Filled.Edit, null, tint = K.Accent, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Vedi e modifica la scheda", color = K.Accent, fontWeight = FontWeight.Bold)
-                }
-            }
-
-            // ---------- stats
-            SectionTitle("Questa settimana")
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile("$thisWeek/${data.profile.daysPerWeek}", "Sedute", accent = true)
-                StatTile("$streak", "Settimane di fila")
-                StatTile("${data.history.size}", "Totale sedute")
-            }
-
-            // ---------- shortcuts
-            SectionTitle("Scorciatoie")
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Shortcut(Icons.Filled.MonitorWeight, "Peso", Modifier.weight(1f)) { nav.navigate("bodyweight") }
-                Shortcut(Icons.Filled.Restaurant, "Dieta", Modifier.weight(1f)) { nav.navigate("nutrition") }
-                Shortcut(Icons.Filled.Calculate, "1RM", Modifier.weight(1f)) { nav.navigate("onerm") }
-                Shortcut(Icons.AutoMirrored.Filled.MenuBook, "Metodo", Modifier.weight(1f)) { nav.navigate("guide") }
-            }
-
-            // ---------- last session
-            data.history.maxByOrNull { it.startedAt }?.let { last ->
-                SectionTitle("Ultima seduta")
-                KCard(onClick = { nav.navigate("session/${last.id}") }) {
-                    Text(last.title, style = MaterialTheme.typography.titleMedium)
-                    Text(Stats.day(last.startedAt).format(itDate), color = K.Muted, fontSize = 13.sp)
-                    Spacer(Modifier.height(8.dp))
-                    Row {
-                        KeyInline("${Stats.setCount(last)}", "serie")
-                        KeyInline(Calc.fmt(Stats.volume(last).let { Math.round(it).toDouble() }), "kg sollevati")
-                        last.endedAt?.let { KeyInline("${(it - last.startedAt) / 60000}", "min") }
-                    }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-        }
+    switchTo?.let { di -> SwitchDayDialog(vm, data, di, onDismiss = { switchTo = null }) { switchTo = null; homeDay = di; nav.navigate("workout") } }
+    HomeV5(vm, nav, data, sel, plan) { di ->
+        if (data.active != null && data.active?.dayIndex != di) switchTo = di else homeDay = di
     }
 
     summary?.let { s ->
@@ -234,30 +107,7 @@ fun Shortcut(icon: ImageVector, label: String, modifier: Modifier = Modifier, on
 // =====================================================================================
 
 @Composable
-fun OnboardingScreen(vm: AppViewModel, onDone: () -> Unit) {
-    val data by vm.data.collectAsState()
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        Box(Modifier.fillMaxWidth().background(K.heroGradient).padding(24.dp)) {
-            Column {
-                LynxWave(Modifier.align(Alignment.CenterHorizontally))
-                Spacer(Modifier.height(14.dp))
-                Text("KORE", fontWeight = FontWeight.Black, fontSize = 40.sp, color = K.Accent, letterSpacing = 8.sp)
-                Text("Ciao, io ti seguo in palestra.", style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(4.dp))
-                Text("Allenati con metodo. Misura. Progredisci.", color = K.Muted)
-                Spacer(Modifier.height(14.dp))
-                Text(
-                    "Un programma annuale in 3 fasi che adatta carichi, serie e recuperi al tuo livello e ai tuoi massimali.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            }
-        }
-        ProfileForm(data.profile, buttonText = "Crea il mio programma") { p ->
-            vm.saveProfile(p.copy(onboarded = true))
-            onDone()
-        }
-    }
-}
+fun OnboardingScreen(vm: AppViewModel, onDone: () -> Unit) = OnboardingFlow(vm, onDone)
 
 @Composable
 fun ProfileForm(initial: Profile, buttonText: String, onSave: (Profile) -> Unit) {
