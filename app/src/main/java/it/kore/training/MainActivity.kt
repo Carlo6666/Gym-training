@@ -41,6 +41,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import it.kore.training.ui.K
 import it.kore.training.ui.KoreTheme
+import it.kore.training.ui.SplashOverlay
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import it.kore.training.ui.screens.BodyWeightScreen
 import it.kore.training.ui.screens.DayEditScreen
 import it.kore.training.ui.screens.DayScreen
@@ -93,6 +97,8 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
 
     val start = remember { if (data.profile.onboarded) "home" else "onboarding" }
 
+    var showSplash by rememberSaveable { mutableStateOf(true) }
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = K.Bg,
         bottomBar = {
@@ -144,6 +150,8 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
                 composable("membership") { MembershipScreen(nav) }
             }
         }
+    }
+    if (showSplash) SplashOverlay { showSplash = false }
     }
 }
 

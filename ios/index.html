@@ -18,6 +18,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="splash" id="splash" aria-label="KORE" role="img">
+    <div class="sp-glow"></div><div class="sp-rays"></div>
+    <div class="sp-stage">
+      <svg class="sp-ring" viewBox="0 0 340 340" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D98F1F"/><stop offset=".5" stop-color="#FFD27A"/><stop offset="1" stop-color="#FF7A30"/></linearGradient></defs><circle cx="170" cy="170" r="166" pathLength="1000" stroke="url(#spg)"/></svg>
+      <div class="sp-disc"><picture><source srcset="brand/lince-saluto-ferma.png" media="(prefers-reduced-motion: reduce)"><img src="brand/lince-saluto.gif" alt=""></picture></div>
+      <div id="sp-sparks"></div>
+    </div>
+    <div class="sp-word" aria-hidden="true"><span>K</span><span>O</span><span>R</span><span>E</span></div>
+    <div class="sp-tag">Allenati con metodo</div>
+  </div>
   <main id="app"></main>
   <div id="restbar" style="display:none"></div>
   <nav id="tabs"></nav>
@@ -30,5 +40,20 @@
   <script src="app.js"></script>
   <script src="schede.js"></script>
   <script src="avvio.js"></script>
+  <script>
+    // animazione iniziale: lettere e scintille sfalsate, poi si toglie da sola (o con un tocco)
+    (function () {
+      var sp = document.getElementById('splash'); if (!sp) return;
+      document.querySelectorAll('.sp-word span').forEach(function (s, i) { s.style.animationDelay = (1.15 + i * .12) + 's, 2s'; });
+      var box = document.getElementById('sp-sparks');
+      for (var i = 0; i < 14; i++) { var d = document.createElement('i'); d.className = 'sp-spark';
+        d.style.left = (12 + Math.round(76 * ((i * 37) % 14) / 13)) + '%'; d.style.setProperty('--x', ((((i * 53) % 9) - 4) * 14) + 'px');
+        d.style.animationDelay = (.7 + i * .09) + 's'; box.appendChild(d); }
+      var gone = false, end = function () { if (!gone) { gone = true; sp.remove(); } };
+      sp.addEventListener('click', end);
+      sp.addEventListener('animationend', function (e) { if (e.target === sp) end(); });
+      setTimeout(end, 4200);
+    })();
+  </script>
 </body>
 </html>
