@@ -131,6 +131,11 @@ fun HomeScreen(vm: AppViewModel, nav: NavHostController) {
                     if (data.active == null) vm.startSession(st.dayIndex)
                     nav.navigate("workout")
                 }
+                TextButton(onClick = { nav.navigate("day/${data.active?.dayIndex ?: st.dayIndex}") }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Edit, null, tint = K.Accent, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Vedi e modifica la scheda", color = K.Accent, fontWeight = FontWeight.Bold)
+                }
             }
 
             // ---------- stats

@@ -111,6 +111,12 @@ fun ProgramScreen(vm: AppViewModel, nav: NavHostController) {
                     Spacer(Modifier.height(10.dp))
                     plan.items.forEach { pe -> PlannedRow(pe, data.swaps.containsKey(pe.slot.key)) { vm.resetSwap(pe.slot.key) } }
                     Spacer(Modifier.height(10.dp))
+                    OutlinedButton(onClick = { nav.navigate("day/$di") }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Edit, null, tint = K.Text)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Apri e modifica la scheda", color = K.Text)
+                    }
+                    Spacer(Modifier.height(8.dp))
                     if (data.active == null && viewWeek == st.week) {
                         OutlinedButton(onClick = { vm.startSession(di); nav.navigate("workout") }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Filled.PlayArrow, null, tint = K.Accent)
