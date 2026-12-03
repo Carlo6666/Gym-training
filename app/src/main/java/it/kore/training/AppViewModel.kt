@@ -472,7 +472,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         updateExercise(ei) { e ->
             applied.clear()
             val sets = e.sets.toMutableList()
-            val targets = sets.indices.filter { !sets[it].done && sets[it].type != SetType.WARMUP }
+            // "fatto panca: 6, 4, 3, 2" descrive l'esercizio dall'inizio; altrimenti si riempiono le serie ancora da fare
+            val fromStart = cmd.done && cmd.sets.size > 1
+            val targets = sets.indices.filter { (fromStart || !sets[it].done) && sets[it].type != SetType.WARMUP }
             var lastW = targets.firstOrNull()?.let { sets[it].weight } ?: (sets.lastOrNull()?.weight ?: 0.0)
             cmd.sets.forEachIndexed { k, sp ->
                 val base = targets.getOrNull(k)?.let { sets[it] } ?: SetLog(SetType.WORK, lastW, sp.reps, e.rir)

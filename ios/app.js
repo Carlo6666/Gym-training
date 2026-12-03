@@ -353,6 +353,8 @@ function lastPerformance(exerciseId) {
   return sets.length ? sets.map(x => `${Calc.fmt(x.weight)}×${x.reps}`).join('  ') : null;
 }
 
+const voiceOn = () => typeof Voice !== 'undefined' && !!Voice && Voice.active;
+
 function workoutCounts(s) {
   let total = 0, done = 0;
   s.exercises.forEach(e => e.sets.forEach(x => { if (x.type !== 'WARMUP') { total++; if (x.done) done++; } }));
@@ -362,10 +364,10 @@ function workoutCounts(s) {
 VIEWS.workout = () => {
   const s = data.active;
   const [done, total] = workoutCounts(s);
-  let h = topBar(s.title, `<span class="mono accent" data-clock="session">${mmss((Date.now() - s.startedAt) / 1000)}</span><button class="icon-btn" data-a="workoutMenu" aria-label="Menu">${icon('more')}</button>`);
+  let h = topBar(s.title, `<span class="mono accent" data-clock="session">${mmss((Date.now() - s.startedAt) / 1000)}</span><button class="icon-btn ${voiceOn() ? 'good' : 'accent'}" data-a="voiceAsk" aria-label="Modalità vocale">${icon(voiceOn() ? 'micoff' : 'mic')}</button><button class="icon-btn" data-a="workoutMenu" aria-label="Menu">${icon('more')}</button>`);
   h += `<div class="thin-progress"><div style="width:${total ? done / total * 100 : 0}%"></div></div><div class="pad wk">`;
   h += s.exercises.map((e, ei) => exerciseCard(e, ei, s.startedAt)).join('');
-  h += `<div class="mt4">${gradBtn('Termina allenamento', 'data-a="finishAsk"')}</div><div style="height:${timer ? 140 : 32}px"></div></div>`;
+  h += `<div class="mt4">${gradBtn('Termina allenamento', 'data-a="finishAsk"')}</div><div style="height:${(timer ? 140 : 32) + (voiceOn() ? 170 : 0)}px"></div></div>`;
   return h;
 };
 
@@ -460,6 +462,10 @@ function addRest(delta) {
 function skipRest() { timer = null; saveTimer(); renderRestBar(); }
 
 function renderRestBar() {
+  renderRestBarOnly();
+  if (typeof Voice !== 'undefined' && Voice) Voice.renderBar();
+}
+function renderRestBarOnly() {
   const bar = $('#restbar');
   if (!timer || route().name !== 'workout') { bar.innerHTML = ''; bar.style.display = 'none'; return; }
   bar.style.display = '';
@@ -479,8 +485,11 @@ function tick() {
   if (timer) {
     const leftMs = timer.endAt - now;
     if (leftMs <= 0) {
-      if (alerted !== timer.endAt) { alerted = timer.endAt; alertRestOver(); }
-      timer = null; saveTimer(); renderRestBar(); return;
+      const fire = alerted !== timer.endAt;
+      if (fire) { alerted = timer.endAt; alertRestOver(); }
+      timer = null; saveTimer(); renderRestBar();
+      if (fire && typeof Voice !== 'undefined' && Voice) Voice.onRestOver();
+      return;
     }
     const left = $('#rest-left');
     if (left) {
@@ -812,6 +821,9 @@ function renderOverlay() {
       btn('Continua', 'data-a="closeModal"', 'var(--text)') + btn('<b>Salva</b>', 'data-a="finishSave"'));
       break;
     }
+    case 'voice':
+      html = Voice.dialog(dlg, btn);
+      break;
     case 'menu':
       html = dlg('', `<button class="menu-item" data-a="freeTimer">Timer libero 90"</button><button class="menu-item" style="color:var(--bad)" data-a="discardAsk">Annulla allenamento</button>`, btn('Chiudi', 'data-a="closeModal"', 'var(--text)'));
       break;

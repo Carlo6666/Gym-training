@@ -542,3 +542,22 @@ a.tier-btn, .contact .out-btn { width: 100%; text-decoration: none; }
 @keyframes sp-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes sp-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.08);visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.splash *,.splash{animation-duration:.01s!important;animation-delay:0s!important}.splash{animation:sp-out .3s ease 1.2s both!important}}
+
+/* modalità vocale */
+.icon-btn.good { color: var(--good); }
+#voicebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 26; background: #1A1420; border-top: 1px solid var(--line); padding: 10px 12px calc(10px + var(--safe-b)) 16px; }
+#voicebar.above { padding-bottom: 10px; }
+#voicebar .ic { width: 20px; height: 20px; }
+#voicebar .vb-said { max-height: 4.2em; overflow: hidden; }
+.vb-good { color: var(--good); } .vb-accent { color: var(--accent); } .vb-warn { color: var(--warn); } .vb-muted { color: var(--muted); }
+.vb-good .ic { width: 13px !important; height: 13px !important; vertical-align: -2px; }
+.trainer-av { position: relative; flex: none; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; color: #fff; border: 2px solid var(--line);
+  background: linear-gradient(135deg, #2E4A6B, #E9A23B); }
+.trainer-av.f { background: linear-gradient(135deg, #7A4B6E, #E9A23B); }
+.trainer-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.trainer-av.ring { border-color: var(--accent); animation: vb-pulse 1.4s ease-in-out infinite; }
+@keyframes vb-pulse { 50% { transform: scale(1.07); } }
+.trainer-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trainer-pick button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; border-radius: 16px; background: var(--surface2); border: 1.5px solid transparent; color: var(--text); }
+.trainer-pick button.on { border-color: var(--accent); background: rgba(242, 181, 68, .16); }
+.trainer-pick small { color: var(--muted); font-size: 11px; }

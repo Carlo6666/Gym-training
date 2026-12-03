@@ -25,6 +25,15 @@ Ogni modifica sul ramo `main` viene compilata da GitHub Actions. L'APK si scaric
   calorie e macro con calorie cicliche, diario del peso con medie settimanali e consigli.
 - **Libreria esercizi** con indicazioni tecniche e link a video YouTube, **guida al metodo**.
 - **Backup** esporta/importa in JSON.
+- **Modalità vocale** (icona del microfono nell'allenamento): allenamento a mani libere con il coach **Lora** o
+  **Carlo**. Il coach dice esercizio, serie, carico e ripetizioni, aspetta il tuo "fatto" e annuncia la serie dopo
+  (anche a fine recupero). Puoi dettare un esercizio intero, per esempio *"fatto panca piana, 100 kg bilanciere,
+  6 ripetizioni, poi 4, poi 3, poi 2 con 110"*: l'app capisce esercizio, attrezzo e kg/ripetizioni di ogni serie
+  (il carico detto vale per le serie dopo). Altri comandi: *fatto 8 con 100*, *ripeti*, *salta recupero*,
+  *quanto manca*, *prossimo esercizio*, *aggiungi serie*, *annulla*, *aiuto*, *stop*. Usa la sintesi e il
+  riconoscimento vocale del telefono, in italiano; l'app non ha il permesso Internet. I ritratti dei coach vanno in
+  `app/src/main/assets/trainers/` e `ios/brand/trainers/` (`lora.jpg`, `carlo.jpg`). Test del parser:
+  `./gradlew testDebugUnitTest` (Android) e `node tools/voice-parser-test.js` (iPhone).
 
 ## Compilare in locale
 Apri la cartella con Android Studio (Ladybug o più recente) e premi Run, oppure:
