@@ -354,6 +354,8 @@ function lastPerformance(exerciseId) {
   return sets.length ? sets.map(x => `${Calc.fmt(x.weight)}×${x.reps}`).join('  ') : null;
 }
 
+const voiceOn = () => typeof Voice !== 'undefined' && !!Voice && Voice.active;
+
 function workoutCounts(s) {
   let total = 0, done = 0;
   s.exercises.forEach(e => e.sets.forEach(x => { if (x.type !== 'WARMUP') { total++; if (x.done) done++; } }));
@@ -363,10 +365,10 @@ function workoutCounts(s) {
 VIEWS.workout = () => {
   const s = data.active;
   const [done, total] = workoutCounts(s);
-  let h = topBar(s.title, `<span class="mono accent" data-clock="session">${mmss((Date.now() - s.startedAt) / 1000)}</span><button class="icon-btn" data-a="workoutMenu" aria-label="Menu">${icon('more')}</button>`);
+  let h = topBar(s.title, `<span class="mono accent" data-clock="session">${mmss((Date.now() - s.startedAt) / 1000)}</span><button class="icon-btn ${voiceOn() ? 'good' : 'accent'}" data-a="voiceAsk" aria-label="Modalità vocale">${icon(voiceOn() ? 'micoff' : 'mic')}</button><button class="icon-btn" data-a="workoutMenu" aria-label="Menu">${icon('more')}</button>`);
   h += `<div class="thin-progress"><div style="width:${total ? done / total * 100 : 0}%"></div></div><div class="pad wk">`;
   h += s.exercises.map((e, ei) => exerciseCard(e, ei, s.startedAt)).join('');
-  h += `<div class="mt4">${gradBtn('Termina allenamento', 'data-a="finishAsk"')}</div><div style="height:${timer ? 140 : 32}px"></div></div>`;
+  h += `<div class="mt4">${gradBtn('Termina allenamento', 'data-a="finishAsk"')}</div><div style="height:${(timer ? 140 : 32) + (voiceOn() ? 170 : 0)}px"></div></div>`;
   return h;
 };
 
@@ -377,7 +379,7 @@ function exerciseCard(e, ei, startedAt) {
   const allDone = e.sets.length > 0 && e.sets.every(x => x.done);
   const workCount = e.sets.filter(x => x.type === 'WORK').length;
   let h = `<div class="row">${pill(CATEGORIES[slotCat].short, catColor(slotCat))}<span class="muted t12 grow ml8">${esc(MUSCLES[ex.muscle])}</span>
-    ${tutorialPlayBtn(ex.id)}<button class="icon-btn sm" data-a="go" data-v="exercise/${ex.id}" aria-label="Dettagli">${icon('info')}</button>
+    <button class="icon-btn sm" data-a="go" data-v="exercise/${ex.id}" aria-label="Dettagli">${icon('info')}</button>
     <button class="icon-btn sm" data-a="swapAsk" data-v="${ei}" aria-label="Sostituisci">${icon('swap')}</button></div>
     <h3 class="t-lg${allDone ? ' muted' : ''}">${esc(ex.name)}</h3>
     <div class="pills mt6">${pill(`${workCount}×${e.repMin === e.repMax ? e.repMin : `${e.repMin}-${e.repMax}`}`, 'var(--text)')}${pill(`RIR ${e.rir}`, 'var(--warn)')}${pill(`Rec ${mmss(e.restSec)}`, 'var(--blue)')}${pill(`Tempo ${e.tempo}`, 'var(--muted)')}</div>`;
@@ -461,6 +463,10 @@ function addRest(delta) {
 function skipRest() { timer = null; saveTimer(); renderRestBar(); }
 
 function renderRestBar() {
+  renderRestBarOnly();
+  if (typeof Voice !== 'undefined' && Voice) Voice.renderBar();
+}
+function renderRestBarOnly() {
   const bar = $('#restbar');
   if (!timer || route().name !== 'workout') { bar.innerHTML = ''; bar.style.display = 'none'; return; }
   bar.style.display = '';
@@ -480,8 +486,11 @@ function tick() {
   if (timer) {
     const leftMs = timer.endAt - now;
     if (leftMs <= 0) {
-      if (alerted !== timer.endAt) { alerted = timer.endAt; alertRestOver(); }
-      timer = null; saveTimer(); renderRestBar(); return;
+      const fire = alerted !== timer.endAt;
+      if (fire) { alerted = timer.endAt; alertRestOver(); }
+      timer = null; saveTimer(); renderRestBar();
+      if (fire && typeof Voice !== 'undefined' && Voice) Voice.onRestOver();
+      return;
     }
     const left = $('#rest-left');
     if (left) {
@@ -757,7 +766,6 @@ VIEWS.exercise = id => {
   let h = topBar(ex.name) + `<div class="pad"><div class="pills">${pill(CATEGORIES[ex.category].label)}${pill(MUSCLES[ex.muscle], 'var(--blue)')}${pill(EQUIPMENT[ex.equipment].label, 'var(--muted)')}</div>`;
   if (ex.secondary.length) h += `<p class="muted t12 mt6">Sinergici: ${ex.secondary.map(m => MUSCLES[m]).join(', ')}</p>`;
   h += section('Esecuzione') + card(ex.cues.map(bullet).join(''));
-  h += tutorialSection(ex.id);
   h += section('Come usarlo') + card(`<p>${how[ex.category]}</p>`);
   h += `<div class="mt10"><a class="out-btn" style="width:100%;color:var(--accent)" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + ' esecuzione corretta')}" target="_blank" rel="noopener">${icon('play')} Guarda video su YouTube</a></div>`;
   if (data.history.some(s => s.exercises.some(e => e.exerciseId === ex.id))) h += exerciseCharts(ex.id);
@@ -819,6 +827,9 @@ function renderOverlay() {
       btn('Continua', 'data-a="closeModal"', 'var(--text)') + btn('<b>Salva</b>', 'data-a="finishSave"'));
       break;
     }
+    case 'voice':
+      html = Voice.dialog(dlg, btn);
+      break;
     case 'menu':
       html = dlg('', `<button class="menu-item" data-a="freeTimer">Timer libero 90"</button><button class="menu-item" style="color:var(--bad)" data-a="discardAsk">Annulla allenamento</button>`, btn('Chiudi', 'data-a="closeModal"', 'var(--text)'));
       break;
@@ -895,8 +906,6 @@ function importBackup() {
 // =============================================================================== actions
 const actions = {
   back: () => { if (history.length > 1) history.back(); else go('home'); },
-  tutorial: el => openTutorial(el.dataset.c, el.dataset.v),
-  tutorialClose: () => closeTutorial(),
   tab: el => go(el.dataset.v),
   go: el => go(el.dataset.v),
   hideInstall: () => { ui.installHidden = true; try { localStorage.setItem('kore_install_hidden', '1'); } catch (e) { /* ignore */ } render(); },

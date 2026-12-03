@@ -33,6 +33,13 @@ import it.kore.training.data.*
 import it.kore.training.goTab
 import it.kore.training.ui.*
 import kotlinx.coroutines.delay
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 
 fun mmss(sec: Long): String = "%d:%02d".format(sec / 60, sec % 60)
 
@@ -54,12 +61,28 @@ fun WorkoutScreen(vm: AppViewModel, nav: NavHostController) {
     var confirmDiscard by remember { mutableStateOf(false) }
     var swapFor by remember { mutableStateOf<Int?>(null) }
 
+    // ---- modalità vocale
+    val voiceUi by vm.voiceUi.collectAsState()
+    var voiceAsk by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) vm.startVoice() else android.widget.Toast.makeText(ctx, "Serve il microfono per i comandi vocali", android.widget.Toast.LENGTH_LONG).show()
+    }
+    val view = LocalView.current
+    DisposableEffect(voiceUi.active) {
+        view.keepScreenOn = voiceUi.active
+        onDispose { view.keepScreenOn = false }
+    }
+
     val totalWork = session.exercises.sumOf { e -> e.sets.count { it.type != SetType.WARMUP } }
     val doneWork = session.exercises.sumOf { e -> e.sets.count { it.type != SetType.WARMUP && it.done } }
 
     Column(Modifier.fillMaxSize()) {
         KTopBar(session.title, onBack = { nav.popBackStack() }) {
             Text(mmss((now - session.startedAt) / 1000), style = Mono, color = K.Accent, modifier = Modifier.padding(end = 4.dp))
+            IconButton(onClick = { if (voiceUi.active) vm.stopVoice() else voiceAsk = true }) {
+                Icon(if (voiceUi.active) Icons.Filled.MicOff else Icons.Filled.Mic, "Modalità vocale", tint = if (voiceUi.active) K.Good else K.Accent)
+            }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menu") }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text("Timer libero 90\"") }, onClick = { menu = false; vm.startRest(90) })
@@ -87,7 +110,16 @@ fun WorkoutScreen(vm: AppViewModel, nav: NavHostController) {
             }
         }
 
+        if (voiceUi.active) VoicePanel(voiceUi, vm, bottom = timer == null)
         timer?.let { t -> RestBar(t, now, vm) }
+    }
+
+    if (voiceAsk) {
+        VoiceStartDialog(voiceUi, onPick = { vm.setTrainer(it) }, onDismiss = { voiceAsk = false }, onStart = {
+            voiceAsk = false
+            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.startVoice()
+            else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        })
     }
 
     if (confirmFinish) {
@@ -214,7 +246,6 @@ private fun ExerciseCard(vm: AppViewModel, nav: NavHostController, data: AppData
             Pill(slotCat.short, when (slotCat) { Category.BASE -> K.Accent; Category.COMPLEMENTARE -> K.Blue; else -> K.Good })
             Spacer(Modifier.width(8.dp))
             Text(ex.muscle.label, color = K.Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
-            TutorialPlayButton(ex.id, ex.name)
             IconButton(onClick = { nav.navigate("exercise/${ex.id}") }, Modifier.size(32.dp)) { Icon(Icons.Filled.Info, "Dettagli", tint = K.Muted) }
             IconButton(onClick = onSwap, Modifier.size(32.dp)) { Icon(Icons.Filled.SwapHoriz, "Sostituisci", tint = K.Muted) }
         }

@@ -41,8 +41,6 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    // video tutorial dei coach: media/tutorial/<coach>/<esercizio>.mp4 finisce negli asset come tutorial/...
-    sourceSets["main"].assets.srcDir("../media")
 }
 
 dependencies {
@@ -63,4 +61,5 @@ dependencies {
     implementation("androidx.health.connect:connect-client:1.1.0")
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation("junit:junit:4.13.2")
 }

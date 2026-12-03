@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- modalità vocale: microfono per i comandi; nessun permesso INTERNET -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <!-- ===== KORE Health & Activity: every permission below is optional and requested only when the user enables that source ===== -->
 
@@ -48,6 +50,13 @@
     <!-- lets KORE check whether the Health Connect app is installed (Android 13 and lower) -->
     <queries>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- modalità vocale: riconoscimento e sintesi vocale del telefono -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
     </queries>
 
     <application
