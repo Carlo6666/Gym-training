@@ -85,6 +85,7 @@ fun ExerciseDetailScreen(vm: AppViewModel, nav: NavHostController, id: String) {
             if (Figures.has(ctx, ex.id)) SideViewPanel(ex.id)
             SectionTitle("Esecuzione")
             KCard { ex.cues.forEach { BulletText(it) } }
+            TutorialSection(ex.id, ex.name)
             SectionTitle("Come usarlo")
             KCard {
                 Text(
