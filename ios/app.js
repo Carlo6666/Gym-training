@@ -376,7 +376,7 @@ function exerciseCard(e, ei, startedAt) {
   const allDone = e.sets.length > 0 && e.sets.every(x => x.done);
   const workCount = e.sets.filter(x => x.type === 'WORK').length;
   let h = `<div class="row">${pill(CATEGORIES[slotCat].short, catColor(slotCat))}<span class="muted t12 grow ml8">${esc(MUSCLES[ex.muscle])}</span>
-    <button class="icon-btn sm" data-a="go" data-v="exercise/${ex.id}" aria-label="Dettagli">${icon('info')}</button>
+    ${tutorialPlayBtn(ex.id)}<button class="icon-btn sm" data-a="go" data-v="exercise/${ex.id}" aria-label="Dettagli">${icon('info')}</button>
     <button class="icon-btn sm" data-a="swapAsk" data-v="${ei}" aria-label="Sostituisci">${icon('swap')}</button></div>
     <h3 class="t-lg${allDone ? ' muted' : ''}">${esc(ex.name)}</h3>
     <div class="pills mt6">${pill(`${workCount}×${e.repMin === e.repMax ? e.repMin : `${e.repMin}-${e.repMax}`}`, 'var(--text)')}${pill(`RIR ${e.rir}`, 'var(--warn)')}${pill(`Rec ${mmss(e.restSec)}`, 'var(--blue)')}${pill(`Tempo ${e.tempo}`, 'var(--muted)')}</div>`;
@@ -751,6 +751,7 @@ VIEWS.exercise = id => {
   let h = topBar(ex.name) + `<div class="pad"><div class="pills">${pill(CATEGORIES[ex.category].label)}${pill(MUSCLES[ex.muscle], 'var(--blue)')}${pill(EQUIPMENT[ex.equipment].label, 'var(--muted)')}</div>`;
   if (ex.secondary.length) h += `<p class="muted t12 mt6">Sinergici: ${ex.secondary.map(m => MUSCLES[m]).join(', ')}</p>`;
   h += section('Esecuzione') + card(ex.cues.map(bullet).join(''));
+  h += tutorialSection(ex.id);
   h += section('Come usarlo') + card(`<p>${how[ex.category]}</p>`);
   h += `<div class="mt10"><a class="out-btn" style="width:100%;color:var(--accent)" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + ' esecuzione corretta')}" target="_blank" rel="noopener">${icon('play')} Guarda video su YouTube</a></div>`;
   if (data.history.some(s => s.exercises.some(e => e.exerciseId === ex.id))) h += exerciseCharts(ex.id);
@@ -888,6 +889,8 @@ function importBackup() {
 // =============================================================================== actions
 const actions = {
   back: () => { if (history.length > 1) history.back(); else go('home'); },
+  tutorial: el => openTutorial(el.dataset.c, el.dataset.v),
+  tutorialClose: () => closeTutorial(),
   tab: el => go(el.dataset.v),
   go: el => go(el.dataset.v),
   hideInstall: () => { ui.installHidden = true; try { localStorage.setItem('kore_install_hidden', '1'); } catch (e) { /* ignore */ } render(); },

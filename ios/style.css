@@ -542,3 +542,10 @@ a.tier-btn, .contact .out-btn { width: 100%; text-decoration: none; }
 @keyframes sp-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes sp-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.08);visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.splash *,.splash{animation-duration:.01s!important;animation-delay:0s!important}.splash{animation:sp-out .3s ease 1.2s both!important}}
+
+/* video tutorial dei coach */
+.tut-player { position: fixed; inset: 0; z-index: 90; background: #000; display: flex; align-items: center; justify-content: center; }
+.tut-player video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.tut-top { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 14px 10px; background: linear-gradient(#000c, #0000); color: #fff; }
+.tut-top small { display: block; color: var(--accent); font-size: 12px; }
+.tut-top .icon-btn { color: #fff; }

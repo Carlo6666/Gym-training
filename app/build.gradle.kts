@@ -40,6 +40,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // video tutorial dei coach: media/tutorial/<coach>/<esercizio>.mp4 finisce negli asset come tutorial/...
+    sourceSets["main"].assets.srcDir("../media")
 }
 
 dependencies {
