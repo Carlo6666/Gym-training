@@ -16,10 +16,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import it.kore.training.data.AppData
+import it.kore.training.data.BodyCheck
+import it.kore.training.data.BodyWeightEntry
 import it.kore.training.data.DayCustom
 import it.kore.training.data.OneOff
 import it.kore.training.data.RxOverride
-import it.kore.training.data.BodyWeightEntry
 import it.kore.training.data.Calc
 import it.kore.training.data.Category
 import it.kore.training.data.Exercises
@@ -265,6 +266,20 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val list = d.bodyWeight.filter { it.epochDay != day.toEpochDay() } + BodyWeightEntry(day.toEpochDay(), kg)
         d.copy(bodyWeight = list.sortedBy { it.epochDay }, profile = d.profile.copy(weightKg = kg))
     }
+
+    /** Salva un controllo delle misure (sostituisce quello dello stesso giorno); il peso va anche nello storico del peso. */
+    fun saveBodyCheck(c: BodyCheck) = repo.update { d ->
+        val checks = (d.bodyChecks.filter { it.epochDay != c.epochDay } + c).sortedBy { it.epochDay }
+        val w = c.weightKg
+        if (w == null) d.copy(bodyChecks = checks)
+        else d.copy(
+            bodyChecks = checks,
+            bodyWeight = (d.bodyWeight.filter { it.epochDay != c.epochDay } + BodyWeightEntry(c.epochDay, w)).sortedBy { it.epochDay },
+            profile = if (c.epochDay >= (d.bodyWeight.maxOfOrNull { it.epochDay } ?: 0L)) d.profile.copy(weightKg = w) else d.profile
+        )
+    }
+
+    fun deleteBodyCheck(epochDay: Long) = repo.update { d -> d.copy(bodyChecks = d.bodyChecks.filter { it.epochDay != epochDay }) }
 
     fun deleteBodyWeight(epochDay: Long) = repo.update { d -> d.copy(bodyWeight = d.bodyWeight.filter { it.epochDay != epochDay }) }
 

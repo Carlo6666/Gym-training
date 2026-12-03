@@ -65,6 +65,10 @@ import it.kore.training.ui.screens.SessionDetailScreen
 import it.kore.training.ui.screens.ToolsScreen
 import it.kore.training.ui.screens.WorkoutScreen
 import it.kore.training.ui.screens.ActivityRecordScreen
+import it.kore.training.ui.screens.MeasuresScreen
+import it.kore.training.ui.screens.MeasureEntryScreen
+import it.kore.training.ui.screens.SkinfoldScreen
+import it.kore.training.ui.screens.BodyEvalScreen
 import it.kore.training.ui.screens.ActivitySummaryScreen
 import it.kore.training.ui.screens.HealthDashboardScreen
 import it.kore.training.ui.screens.HealthDevicesScreen
@@ -175,6 +179,11 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
                 composable("plates") { PlatesScreen(vm, nav) }
                 composable("rir") { RirScreen(nav) }
                 composable("membership") { MembershipScreen(nav) }
+                composable("measures") { MeasuresScreen(vm, nav) }
+                composable("measures/new") { MeasureEntryScreen(vm, nav, skinOnly = false) }
+                composable("measures/skin") { MeasureEntryScreen(vm, nav, skinOnly = true) }
+                composable("skinfolds") { SkinfoldScreen(vm, nav) }
+                composable("bodyeval") { BodyEvalScreen(vm, nav) }
                 composable("health") { HealthDashboardScreen(nav) }
                 composable("health/settings") { HealthSettingsScreen(nav) }
                 composable("health/devices") { HealthDevicesScreen(nav) }

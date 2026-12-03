@@ -300,29 +300,21 @@ private val BACK = listOf("DORSO" to "M27 32h20l2 22H25z", "GLUTEI" to "M26 70h2
 private fun path(d: String): Path = PathParser().parsePathString(d).toPath()
 
 @Composable
-private fun BodyShape(back: Boolean, sel: List<String>) {
-    val body = remember { path(BODY) }
-    val zones = remember(back) { (if (back) BACK else FRONT).map { it.first to path(it.second) } }
-    Canvas(Modifier.size(74.dp, 150.dp)) {
-        scale(size.width / 74f, size.height / 150f, Offset.Zero) {
-            drawCircle(Color(0xFF2E2836), 10f, Offset(37f, 14f))
-            drawPath(body, Color(0xFF2E2836))
-            drawPath(body, Color(0xFF5A4E62), style = Stroke(1f))
-            zones.forEach { (k, p) -> drawPath(p, if (k in sel) K.Accent2 else Color(0xFF4A4052)) }
-        }
-    }
-}
-
-@Composable
 private fun Zones(s: ObState) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 10.dp)) {
-        Title("Vuoi dare più spazio a qualche muscolo?", size = 24, center = true)
+        Title("C'è una zona su cui vuoi spingere di più?", size = 24, center = true)
         Spacer(Modifier.height(8.dp))
-        Sub("Scegline quanti vuoi, oppure nessuno: la scheda resta completa.", center = true, size = 14)
+        Sub("Scegline quante vuoi, o nessuna: l'allenamento resta completo dalla testa ai piedi.", center = true, size = 14)
+        Spacer(Modifier.height(6.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.TouchApp, null, tint = K.Muted, modifier = Modifier.size(15.dp)); Spacer(Modifier.width(4.dp))
+            Text("Tocca un muscolo sul corpo o scegli qui sotto", color = K.Muted, fontSize = 12.sp)
+        }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally)) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { BodyShape(false, s.focus); Text("Davanti", color = K.Muted, fontSize = 12.sp) }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { BodyShape(true, s.focus); Text("Dietro", color = K.Muted, fontSize = 12.sp) }
+    val toggle = { k: String -> s.focus = if (k in s.focus) s.focus - k else s.focus + k }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { BodyView(false, 128.dp, on = s.focus.toSet(), onTap = toggle); Text("Davanti", color = K.Muted, fontSize = 12.sp) }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) { BodyView(true, 128.dp, on = s.focus.toSet(), onTap = toggle); Text("Dietro", color = K.Muted, fontSize = 12.sp) }
     }
     Text(if (s.focus.isEmpty()) "Nessuna scelta: alleni tutto in modo equilibrato" else s.focus.joinToString(", ") { FOCUS[it] ?: it } + " in evidenza",
         color = K.Accent, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, textAlign = TextAlign.Center,

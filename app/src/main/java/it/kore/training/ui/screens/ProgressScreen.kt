@@ -50,6 +50,18 @@ private fun Overview(data: AppData, nav: NavHostController) {
                 Text("Completa il tuo primo allenamento per vedere grafici, record e volume.", color = K.Muted)
             }
         }
+        Spacer(Modifier.height(8.dp))
+        KCard(onClick = { nav.navigate("measures") }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Misure corporee e pliche", fontWeight = FontWeight.Bold)
+                    val n = data.bodyChecks.size
+                    Text(if (n == 0) "Prendi le misure di partenza e valuta i miglioramenti" else "$n controlli · ultimo il " + java.time.LocalDate.ofEpochDay(data.bodyChecks.last().epochDay).format(java.time.format.DateTimeFormatter.ofPattern("d MMM", java.util.Locale.ITALIAN)),
+                        color = K.Muted, fontSize = 13.sp)
+                }
+                Icon(Icons.Filled.Straighten, null, tint = K.Accent)
+            }
+        }
         SectionTitle("Tonnellaggio settimanale (kg)")
         KCard {
             if (weeks.isEmpty()) Text("Nessun dato", color = K.Muted)
