@@ -93,6 +93,7 @@ fun WorkoutScreen(vm: AppViewModel, nav: NavHostController) {
             progress = { if (totalWork == 0) 0f else doneWork.toFloat() / totalWork },
             modifier = Modifier.fillMaxWidth().height(3.dp), color = K.Accent, trackColor = K.Surface2
         )
+        WorkoutHealthStrip(nav)
 
         LazyColumn(
             Modifier.weight(1f),
@@ -245,6 +246,7 @@ private fun ExerciseCard(vm: AppViewModel, nav: NavHostController, data: AppData
             Pill(slotCat.short, when (slotCat) { Category.BASE -> K.Accent; Category.COMPLEMENTARE -> K.Blue; else -> K.Good })
             Spacer(Modifier.width(8.dp))
             Text(ex.muscle.label, color = K.Muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
+            TutorialPlayButton(ex.id, ex.name)
             IconButton(onClick = { nav.navigate("exercise/${ex.id}") }, Modifier.size(32.dp)) { Icon(Icons.Filled.Info, "Dettagli", tint = K.Muted) }
             IconButton(onClick = onSwap, Modifier.size(32.dp)) { Icon(Icons.Filled.SwapHoriz, "Sostituisci", tint = K.Muted) }
         }

@@ -14,7 +14,7 @@ function defaultData() {
       goal: 'MASSA', trainingDays: [0, 1, 3, 4], focus: [], equipment: ['BILANCIERE', 'MANUBRI', 'CAVI', 'PANCA', 'SBARRA', 'MACCHINE']
     },
     program: { phase: 0, meso: 0, week: 1, dayIndex: 0, startedAt: Date.now() },
-    swaps: {}, custom: {}, oneOff: null, active: null, history: [], bodyWeight: [], version: 1
+    swaps: {}, custom: {}, oneOff: null, active: null, history: [], bodyWeight: [], bodyChecks: [], version: 1
   };
 }
 
@@ -32,6 +32,7 @@ function normalize(raw) {
   out.history = Array.isArray(raw.history) ? raw.history.map(normSession) : [];
   out.active = raw.active ? normSession(raw.active) : null;
   out.bodyWeight = Array.isArray(raw.bodyWeight) ? raw.bodyWeight.filter(e => e && e.epochDay != null && e.kg > 0) : [];
+  out.bodyChecks = Array.isArray(raw.bodyChecks) ? raw.bodyChecks.filter(c => c && c.epochDay != null).map(c => ({ epochDay: c.epochDay, weightKg: c.weightKg ?? null, circ: { ...(c.circ || {}) }, skin: { ...(c.skin || {}) } })) : [];
   if (!SPLITS[out.profile.split]) out.profile.split = 'SPLIT_A';
   return out;
 }
@@ -378,7 +379,7 @@ function exerciseCard(e, ei, startedAt) {
   const allDone = e.sets.length > 0 && e.sets.every(x => x.done);
   const workCount = e.sets.filter(x => x.type === 'WORK').length;
   let h = `<div class="row">${pill(CATEGORIES[slotCat].short, catColor(slotCat))}<span class="muted t12 grow ml8">${esc(MUSCLES[ex.muscle])}</span>
-    <button class="icon-btn sm" data-a="go" data-v="exercise/${ex.id}" aria-label="Dettagli">${icon('info')}</button>
+    ${tutorialPlayBtn(ex.id)}<button class="icon-btn sm" data-a="go" data-v="exercise/${ex.id}" aria-label="Dettagli">${icon('info')}</button>
     <button class="icon-btn sm" data-a="swapAsk" data-v="${ei}" aria-label="Sostituisci">${icon('swap')}</button></div>
     <h3 class="t-lg${allDone ? ' muted' : ''}">${esc(ex.name)}</h3>
     <div class="pills mt6">${pill(`${workCount}×${e.repMin === e.repMax ? e.repMin : `${e.repMin}-${e.repMax}`}`, 'var(--text)')}${pill(`RIR ${e.rir}`, 'var(--warn)')}${pill(`Rec ${mmss(e.restSec)}`, 'var(--blue)')}${pill(`Tempo ${e.tempo}`, 'var(--muted)')}</div>`;
@@ -603,6 +604,10 @@ function progressOverview() {
   h += section('Serie per muscolo · settimana in corso');
   const ms = Object.keys(MUSCLES).filter(m => (perMuscle[m] || 0) > 0);
   h += card(!ms.length ? '<p class="muted">Nessuna serie questa settimana</p>' : ms.map(m => { const l = Stats.landmarks(m); return volumeBar(MUSCLES[m], perMuscle[m], l.mev, l.mavHigh, Stats.zone(m, perMuscle[m])); }).join(''));
+  if (typeof firstLast === 'function') {
+    const n = data.bodyChecks.length, [w0, w1] = firstLast(c => c.weightKg);
+    h += section('Misure corporee') + card(`<div class="row"><div class="tool-ic">${icon('tape')}</div><div class="grow ml14"><b>${n ? n + (n === 1 ? ' controllo' : ' controlli') : 'Nessun controllo ancora'}</b><p class="muted t12">${w0 && w1 ? `Peso ${dif(w1 - w0)} kg dalla partenza` : 'Circonferenze, pliche e % di grasso'}</p></div><span class="muted">${icon('right')}</span></div>`, { action: 'data-a="go" data-v="measures"' });
+  }
   h += section('Record personali');
   h += card(!records.length ? '<p class="muted">Nessun record ancora</p>' : records.slice(0, 12).map(r =>
     `<button class="rec-row" data-a="go" data-v="exercise/${r.exercise.id}"><span class="accent">${icon('trophy')}</span><div class="grow ml8"><b class="sb">${esc(r.exercise.name)}</b><small class="muted">Top: ${Calc.fmt(r.heaviest)} kg × ${r.heaviestReps}</small></div>
@@ -667,7 +672,8 @@ VIEWS.session = arg => {
 VIEWS.tools = () => {
   const rows = [['crown', 'Membership', 'Private, Signature e Concierge: privacy assoluta', 'membership'], ['calc', 'Calcolatore massimale', "Stima l'1RM da qualsiasi serie e tabella dei carichi", 'onerm'], ['speed', 'Tabella RIR / RPE', 'Che carico usare per ripetizioni e buffer desiderati', 'rir'],
     ['dumbbell', 'Calcolatore dischi', 'Quali dischi caricare sul bilanciere', 'plates'], ['food', 'Calorie e macro', 'Fabbisogno, surplus e calorie cicliche', 'nutrition'],
-    ['scale', 'Peso corporeo', 'Pesate giornaliere, medie settimanali e andamento', 'bodyweight'], ['search', 'Libreria esercizi', 'Tecnica esecutiva e alternative per ogni distretto', 'library'],
+    ['scale', 'Peso corporeo', 'Pesate giornaliere, medie settimanali e andamento', 'bodyweight'], ['tape', 'Misure corporee e pliche', 'Circonferenze, plicometria e % di grasso', 'measures'],
+    ['heart', 'Salute e attività', 'Camminata e corsa con il GPS, dati salute', 'salute'], ['search', 'Libreria esercizi', 'Tecnica esecutiva e alternative per ogni distretto', 'library'],
     ['book', 'Il metodo', 'Principi di allenamento, volume, intensità e progressioni', 'guide']];
   return `<div class="pad"><h1 class="page-title mt16 mb8">Strumenti</h1>` + rows.map(([ic, t, sub, r]) =>
     card(`<div class="row"><div class="tool-ic">${icon(ic)}</div><div class="grow ml14"><b>${esc(t)}</b><p class="muted t12">${esc(sub)}</p></div><span class="muted">${icon('right')}</span></div>`, { action: `data-a="go" data-v="${r}"`, cls: 'mv5' })).join('') + '</div>';
@@ -760,6 +766,7 @@ VIEWS.exercise = id => {
   let h = topBar(ex.name) + `<div class="pad"><div class="pills">${pill(CATEGORIES[ex.category].label)}${pill(MUSCLES[ex.muscle], 'var(--blue)')}${pill(EQUIPMENT[ex.equipment].label, 'var(--muted)')}</div>`;
   if (ex.secondary.length) h += `<p class="muted t12 mt6">Sinergici: ${ex.secondary.map(m => MUSCLES[m]).join(', ')}</p>`;
   h += section('Esecuzione') + card(ex.cues.map(bullet).join(''));
+  h += tutorialSection(ex.id);
   h += section('Come usarlo') + card(`<p>${how[ex.category]}</p>`);
   h += `<div class="mt10"><a class="out-btn" style="width:100%;color:var(--accent)" href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.name + ' esecuzione corretta')}" target="_blank" rel="noopener">${icon('play')} Guarda video su YouTube</a></div>`;
   if (data.history.some(s => s.exercises.some(e => e.exerciseId === ex.id))) h += exerciseCharts(ex.id);
@@ -900,6 +907,8 @@ function importBackup() {
 // =============================================================================== actions
 const actions = {
   back: () => { if (history.length > 1) history.back(); else go('home'); },
+  tutorial: el => openTutorial(el.dataset.c, el.dataset.v),
+  tutorialClose: () => closeTutorial(),
   tab: el => go(el.dataset.v),
   go: el => go(el.dataset.v),
   hideInstall: () => { ui.installHidden = true; try { localStorage.setItem('kore_install_hidden', '1'); } catch (e) { /* ignore */ } render(); },

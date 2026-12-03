@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower. Everything is backed up as before, EXCEPT the KORE Health file. -->
+<full-backup-content>
+    <exclude domain="file" path="kore_health.json" />
+    <exclude domain="file" path="kore_health.json.tmp" />
+</full-backup-content>

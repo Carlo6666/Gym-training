@@ -7,7 +7,8 @@ plugins {
 
 android {
     namespace = "it.kore.training"
-    compileSdk = 35
+    // 36 is required by Health Connect 1.1.0 to compile; targetSdk stays 35, so runtime behaviour does not change
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "it.kore.training"
@@ -40,6 +41,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // video tutorial dei coach: media/tutorial/<coach>/<esercizio>.mp4 finisce negli asset come tutorial/...
+    sourceSets["main"].assets.srcDir("../media")
 }
 
 dependencies {
@@ -55,6 +58,10 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    // KORE Health & Activity: Android Health Connect (read-only), stable release
+    implementation("androidx.health.connect:connect-client:1.1.0")
+    testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }

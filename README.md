@@ -21,6 +21,9 @@ Ogni modifica sul ramo `main` viene compilata da GitHub Actions. L'APK si scaric
   con vibrazione e notifica, sostituzione esercizi (anche permanente), prestazione della volta precedente.
 - **Progressi**: tonnellaggio settimanale, serie per muscolo rispetto ai volumi di riferimento, record,
   grafico 1RM stimato e volume per esercizio, storico sedute.
+- **Video tutorial dei coach**: nella scheda di ogni esercizio (e con l'icona ▶ nell'allenamento) si apre il video
+  in cui Lora o Carlo spiega l'esecuzione. I video vanno in `media/tutorial/<coach>/<id>.mp4`
+  (vedi `media/tutorial/LEGGIMI.md`); i copioni pronti per HeyGen sono in `docs/video-tutorial-copioni.md`.
 - **Strumenti**: calcolatore 1RM con tabella percentuali, tabella RIR/RPE, calcolatore dischi,
   calorie e macro con calorie cicliche, diario del peso con medie settimanali e consigli.
 - **Libreria esercizi** con indicazioni tecniche e link a video YouTube, **guida al metodo**.

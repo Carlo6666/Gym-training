@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keys to merge into the Xcode target's Info.plist -->
+<plist version="1.0">
+<dict>
+    <key>NSHealthShareUsageDescription</key>
+    <string>KORE legge i dati che scegli (passi, distanza, attività, frequenza cardiaca, ossigenazione, respirazione, sonno) per mostrarli sul telefono. Non scrive dati e non li invia a server.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>KORE si collega a fasce cardio Bluetooth standard per mostrare la frequenza cardiaca durante l'allenamento.</string>
+    <key>NSMotionUsageDescription</key>
+    <string>KORE usa il contapassi del telefono solo mentre registri un'attività.</string>
+</dict>
+</plist>
