@@ -83,6 +83,7 @@ fun WorkoutScreen(vm: AppViewModel, nav: NavHostController) {
             IconButton(onClick = { if (voiceUi.active) vm.stopVoice() else voiceAsk = true }) {
                 Icon(if (voiceUi.active) Icons.Filled.MicOff else Icons.Filled.Mic, "Modalità vocale", tint = if (voiceUi.active) K.Good else K.Accent)
             }
+            IconButton(onClick = { nav.navigate("scan") }) { Icon(Icons.Filled.PhotoCamera, "Fotografa il macchinario", tint = K.Accent) }
             IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Menu") }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 DropdownMenuItem(text = { Text("Timer libero 90\"") }, onClick = { menu = false; vm.startRest(90) })

@@ -518,13 +518,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Esercizio nominato a voce che non è nella seduta: lo aggiunge in fondo. */
-    private fun addExerciseToSession(exerciseId: String, sets: List<it.kore.training.voice.SpokenSet>): Int {
+    private fun addExerciseToSession(exerciseId: String, sets: List<it.kore.training.voice.SpokenSet>, slotPrefix: String = "voce"): Int {
         val ex = Exercises.get(exerciseId)
         val reps = sets.map { it.reps }.ifEmpty { listOf(10) }
         val base = ex.category == Category.BASE
         updateActive { s ->
             s.copy(exercises = s.exercises + SessionExercise(
-                slotKey = "voce:$exerciseId",
+                slotKey = "$slotPrefix:$exerciseId",
                 exerciseId = exerciseId,
                 repMin = reps.min(), repMax = reps.max(), rir = 2,
                 restSec = if (base) 150 else 90,
@@ -533,6 +533,18 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             ))
         }
         return data.value.active!!.exercises.lastIndex
+    }
+
+    /**
+     * "Fotografa il macchinario": aggiunge l'esercizio in fondo all'allenamento in corso.
+     * Se non c'è un allenamento aperto, avvia prima quello di oggi. Restituisce false se era già presente.
+     */
+    fun addExerciseFromPhoto(exerciseId: String): Boolean {
+        if (data.value.active == null) startSession(data.value.program.dayIndex)
+        val s = data.value.active ?: return false
+        if (s.exercises.any { it.exerciseId == exerciseId }) return false
+        addExerciseToSession(exerciseId, emptyList(), slotPrefix = "foto")
+        return true
     }
 
     companion object {
