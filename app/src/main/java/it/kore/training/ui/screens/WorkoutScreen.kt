@@ -70,6 +70,7 @@ fun WorkoutScreen(vm: AppViewModel, nav: NavHostController) {
             progress = { if (totalWork == 0) 0f else doneWork.toFloat() / totalWork },
             modifier = Modifier.fillMaxWidth().height(3.dp), color = K.Accent, trackColor = K.Surface2
         )
+        WorkoutHealthStrip(nav)
 
         LazyColumn(
             Modifier.weight(1f),

@@ -182,6 +182,15 @@ data class OneOff(val dayKey: String, val rx: Map<String, RxOverride> = emptyMap
 @Serializable
 data class BodyWeightEntry(val epochDay: Long, val kg: Double)
 
+/** Un controllo: circonferenze in cm, pliche in mm (chiavi in [Body]), peso in kg. Valori mancanti = non misurati. */
+@Serializable
+data class BodyCheck(
+    val epochDay: Long,
+    val weightKg: Double? = null,
+    val circ: Map<String, Double> = emptyMap(),
+    val skin: Map<String, Double> = emptyMap()
+)
+
 @Serializable
 data class AppData(
     val profile: Profile = Profile(),
@@ -195,5 +204,7 @@ data class AppData(
     val active: Session? = null,
     val history: List<Session> = emptyList(),
     val bodyWeight: List<BodyWeightEntry> = emptyList(),
+    /** Controlli delle misure corporee (circonferenze, peso, pliche), dal più vecchio. */
+    val bodyChecks: List<BodyCheck> = emptyList(),
     val version: Int = 1
 )

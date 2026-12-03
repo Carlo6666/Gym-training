@@ -64,6 +64,21 @@ import it.kore.training.ui.screens.RirScreen
 import it.kore.training.ui.screens.SessionDetailScreen
 import it.kore.training.ui.screens.ToolsScreen
 import it.kore.training.ui.screens.WorkoutScreen
+import it.kore.training.ui.screens.ActivityRecordScreen
+import it.kore.training.ui.screens.MeasuresScreen
+import it.kore.training.ui.screens.MeasureEntryScreen
+import it.kore.training.ui.screens.SkinfoldScreen
+import it.kore.training.ui.screens.BodyEvalScreen
+import it.kore.training.ui.screens.ActivitySummaryScreen
+import it.kore.training.ui.screens.HealthDashboardScreen
+import it.kore.training.ui.screens.HealthDevicesScreen
+import it.kore.training.ui.screens.HealthSettingsScreen
+import it.kore.training.health.HealthHub
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -96,6 +111,22 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
     }
 
     val start = remember { if (data.profile.onboarded) "home" else "onboarding" }
+
+    // Salute e attività: i sensori Bluetooth restano collegati solo con KORE visibile (o un allenamento in corso)
+    val ctx = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val hub = HealthHub.get(ctx)
+        val obs = LifecycleEventObserver { _, e ->
+            when (e) {
+                Lifecycle.Event.ON_START -> hub.onForeground()
+                Lifecycle.Event.ON_STOP -> hub.onBackground(workoutInProgress = vm.data.value.active != null)
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
+    }
 
     var showSplash by rememberSaveable { mutableStateOf(true) }
     Box(Modifier.fillMaxSize()) {
@@ -148,6 +179,16 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
                 composable("plates") { PlatesScreen(vm, nav) }
                 composable("rir") { RirScreen(nav) }
                 composable("membership") { MembershipScreen(nav) }
+                composable("measures") { MeasuresScreen(vm, nav) }
+                composable("measures/new") { MeasureEntryScreen(vm, nav, skinOnly = false) }
+                composable("measures/skin") { MeasureEntryScreen(vm, nav, skinOnly = true) }
+                composable("skinfolds") { SkinfoldScreen(vm, nav) }
+                composable("bodyeval") { BodyEvalScreen(vm, nav) }
+                composable("health") { HealthDashboardScreen(nav) }
+                composable("health/settings") { HealthSettingsScreen(nav) }
+                composable("health/devices") { HealthDevicesScreen(nav) }
+                composable("health/activity") { ActivityRecordScreen(nav) }
+                composable("health/activity/{id}") { b -> ActivitySummaryScreen(nav, b.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
             }
         }
     }

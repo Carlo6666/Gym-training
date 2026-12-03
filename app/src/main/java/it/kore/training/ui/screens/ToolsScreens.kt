@@ -33,6 +33,8 @@ fun ToolsScreen(nav: NavHostController) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
         Text("Strumenti", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
+        ToolRow(Icons.Filled.Straighten, "Misure corporee e pliche", "Circonferenze, peso, plicometria e valutazione corporea") { nav.navigate("measures") }
+        ToolRow(Icons.Filled.MonitorHeart, "Salute e attività", "Passi, distanza, percorso, battito e sonno da smartwatch e telefono") { nav.navigate("health") }
         ToolRow(Icons.Filled.WorkspacePremium, "Membership", "Private, Signature e Concierge: privacy assoluta") { nav.navigate("membership") }
         ToolRow(Icons.Filled.Calculate, "Calcolatore massimale", "Stima l'1RM da qualsiasi serie e tabella dei carichi") { nav.navigate("onerm") }
         ToolRow(Icons.Filled.Speed, "Tabella RIR / RPE", "Che carico usare per ripetizioni e buffer desiderati") { nav.navigate("rir") }

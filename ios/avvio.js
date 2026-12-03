@@ -39,14 +39,6 @@ const PROP = {
   clip: '<svg class="ob-prop" style="right:96px;bottom:4px" width="40" height="52" viewBox="0 0 40 52" aria-hidden="true"><rect x="2" y="6" width="36" height="44" rx="5" fill="#F6F1EA"/><rect x="12" y="2" width="16" height="8" rx="3" fill="#8F8797"/><path d="M9 20l3 3 5-6M9 31l3 3 5-6M9 42l3 3 5-6" stroke="#FF7A30" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M21 21h11M21 32h11M21 43h8" stroke="#B9AEBD" stroke-width="2.4" stroke-linecap="round"/></svg>',
   book: '<svg class="ob-prop" style="right:100px;bottom:4px" width="38" height="48" viewBox="0 0 38 48" aria-hidden="true"><rect x="3" y="3" width="32" height="42" rx="4" fill="#3A3342" stroke="#F2B544" stroke-width="2"/><path d="M10 14h18M10 21h18M10 28h12" stroke="#B9AEBD" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
-// sagome per le zone (davanti / dietro): i gruppi scelti si colorano
-const bodySvg = (back, sel) => {
-  const on = k => sel.includes(k) ? '#FF7A30' : '#4A4052';
-  const zones = back
-    ? `<path data-a="obFocus" data-v="DORSO" d="M27 32h20l2 22H25z" fill="${on('DORSO')}"/><path data-a="obFocus" data-v="GLUTEI" d="M26 70h22l1 12H25z" fill="${on('GLUTEI')}"/><path data-a="obFocus" data-v="POLPACCI" d="M25 112h9l-1 18h-7zM40 112h9l-1 18h-7z" fill="${on('POLPACCI')}"/><path data-a="obFocus" data-v="SPALLE" d="M18 30h8v8h-9zM48 30h8l1 8h-9z" fill="${on('SPALLE')}"/>`
-    : `<path data-a="obFocus" data-v="PETTO" d="M26 32h22l1 12H25z" fill="${on('PETTO')}"/><path data-a="obFocus" data-v="ADDOME" d="M28 46h18l-1 20H29z" fill="${on('ADDOME')}"/><path data-a="obFocus" data-v="GAMBE" d="M25 84h10l-1 26h-8zM39 84h10l-1 26h-8z" fill="${on('GAMBE')}"/><path data-a="obFocus" data-v="BRACCIA" d="M12 44l5 2-5 20-5-2zM62 44l-5 2 5 20 5-2z" fill="${on('BRACCIA')}"/><path data-a="obFocus" data-v="SPALLE" d="M18 30h8v8h-9zM48 30h8l1 8h-9z" fill="${on('SPALLE')}"/>`;
-  return `<svg width="74" height="150" viewBox="0 0 74 150" aria-hidden="true"><g fill="#2E2836" stroke="#5A4E62" stroke-width="1"><circle cx="37" cy="14" r="10"/><path d="M22 28h30l6 6 8 34-6 2-9-28-1 30 3 40-4 34h-8l-2-34-1-22-1 22-2 34h-8l-4-34 3-40-1-30-9 28-6-2 8-34z"/></g>${zones}</svg>`;
-};
 
 // ------------------------------------------------------------------ stato del primo avvio
 const OB_STEPS = 8; // passi con la barra (1..8)
@@ -107,9 +99,9 @@ OB[4] = () => {
 OB[5] = () => {
   const s = obState();
   const names = s.focus.map(k => FOCUS[k]);
-  return `<div class="ob">${obTop(5, 4)}<div class="ob-center ob-msg tight"><h1 class="ob-h1 sm">Vuoi dare più spazio a qualche muscolo?</h1><p class="ob-sub t14">Scegline quanti vuoi, oppure nessuno: la scheda resta completa.</p></div>
-  <p class="ob-sub center t12 mt10">Tocca un muscolo sul corpo o sceglilo qui sotto</p>
-  <div class="ob-bodies"><div>${bodySvg(false, s.focus)}<span>Davanti</span></div><div>${bodySvg(true, s.focus)}<span>Dietro</span></div></div>
+  return `<div class="ob">${obTop(5, 4)}<div class="ob-center ob-msg tight"><h1 class="ob-h1 sm">C'è una zona su cui vuoi spingere di più?</h1><p class="ob-sub t14">Scegline quante vuoi, o nessuna: l'allenamento resta completo dalla testa ai piedi.</p></div>
+  <p class="ob-sub center t12 mt10">Tocca un muscolo sul corpo o scegli qui sotto</p>
+  <div class="ob-bodies kb-row"><div>${KBody.svg('front', { width: 128, on: s.focus, tap: 'obFocus' })}<span>Davanti</span></div><div>${KBody.svg('back', { width: 128, on: s.focus, tap: 'obFocus' })}<span>Dietro</span></div></div>
   <p class="ob-count sm">${names.length ? esc(names.join(', ')) + ' in evidenza' : 'Nessuna scelta: alleni tutto in modo equilibrato'}</p>
   <div class="ob-grid">${Object.entries(FOCUS).map(([k, l]) => `<button class="ob-box${s.focus.includes(k) ? ' on' : ''}" data-a="obFocus" data-v="${k}" aria-pressed="${s.focus.includes(k)}">${l}</button>`).join('')}</div>
   ${obCta(names.length ? 'Avanti' : 'Allena tutto in modo uniforme', 'data-a="go" data-v="onboarding/6"')}</div>`;
@@ -236,6 +228,7 @@ VIEWS.home = () => {
     <button class="hm-figs" data-a="openDay" data-v="${sel}" aria-label="Apri la scheda">${plan.items.map(pe => `<span>${KoreFig.has(pe.exercise.id) ? KoreFig.svg(pe.exercise.id, 1, { thumb: true }) : icon('dumbbell')}</span>`).join('')}</button>
     <button class="cta" data-a="startWorkout" data-v="${sel}">${data.active ? 'Riprendi allenamento' : 'Inizia allenamento'}</button>
     <button class="text-btn accent wide" data-a="openDay" data-v="${sel}">${icon('edit')} Vedi e modifica la scheda</button></div>`;
+  if (typeof todayActivityCard === 'function') h += todayActivityCard();
   h += `<div class="hm-tiles"><div><small>Questa settimana</small><b>${thisWeek} di ${p.daysPerWeek}</b><span>allenamenti</span></div>`;
   h += rec ? `<button data-a="go" data-v="progress"><small>Miglior record</small><b class="ell">${esc(rec.exercise.name.split(' ')[0])} ${Calc.fmt(rec.heaviest)} kg</b><span>× ${rec.heaviestReps}</span></button>`
     : last ? `<button data-a="go" data-v="session/${last.id}"><small>Ultima seduta</small><b class="ell">${esc(last.title)}</b><span>${fmtDate(epochDayOf(last.startedAt))}</span></button>`
