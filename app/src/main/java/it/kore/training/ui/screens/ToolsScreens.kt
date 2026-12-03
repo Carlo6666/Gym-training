@@ -41,6 +41,7 @@ fun ToolsScreen(nav: NavHostController) {
         ToolRow(Icons.Filled.FitnessCenter, "Calcolatore dischi", "Quali dischi caricare sul bilanciere") { nav.navigate("plates") }
         ToolRow(Icons.Filled.Restaurant, "Calorie e macro", "Fabbisogno, surplus e calorie cicliche") { nav.navigate("nutrition") }
         ToolRow(Icons.Filled.MonitorWeight, "Peso corporeo", "Pesate giornaliere, medie settimanali e andamento") { nav.navigate("bodyweight") }
+        ToolRow(Icons.Filled.PhotoCamera, "Fotografa il macchinario", "Scatta una foto all'attrezzo e trova subito l'esercizio da fare") { nav.navigate("scan") }
         ToolRow(Icons.Filled.Search, "Libreria esercizi", "Tecnica esecutiva e alternative per ogni distretto") { nav.navigate("library") }
         ToolRow(Icons.AutoMirrored.Filled.MenuBook, "Il metodo", "Principi di allenamento, volume, intensità e progressioni") { nav.navigate("guide") }
     }

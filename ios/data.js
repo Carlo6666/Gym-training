@@ -381,3 +381,35 @@ const GUIDE = [
     ])
 
 ];
+
+// "Fotografa il macchinario": attrezzi della palestra collegati agli esercizi del catalogo.
+// exercises vuoto = nessun esercizio KORE dedicato: si propongono quelli dello stesso muscolo.
+// Tenere allineata con app/src/main/java/it/kore/training/data/Machines.kt
+const MACHINES = [
+  { id: 'chest_press', name: 'Chest press', looks: 'seduta con schienale verticale e due maniglie davanti al petto da spingere in avanti', exercises: ['chest_press'] },
+  { id: 'pec_deck', name: 'Pectoral machine (butterfly)', looks: 'seduta con due bracci o maniglie ai lati che si chiudono davanti al petto', exercises: ['pec_deck', 'alzate_post'], note: 'Seduto al contrario, con il petto contro lo schienale, diventa la macchina per le alzate posteriori.' },
+  { id: 'lat_machine', name: 'Lat machine', looks: "seduta con cuscini per bloccare le cosce e una barra lunga appesa a un cavo dall'alto", exercises: ['lat_machine', 'lat_stretta', 'pullover_cavo'] },
+  { id: 'pulley', name: 'Pulley basso', looks: 'panca lunga bassa con poggiapiedi e un cavo che parte in basso davanti', exercises: ['pulley'] },
+  { id: 'cavi', name: 'Stazione ai cavi (croce cavi)', looks: 'una o due colonne con pacco pesi e carrucole regolabili in altezza, maniglie o corda', exercises: ['croci_cavi', 'pushdown', 'face_pull', 'alzate_cavo', 'estensioni_sopra', 'crunch_cavo', 'pullover_cavo'] },
+  { id: 'pressa', name: 'Pressa 45° (leg press)', looks: 'seduta reclinata con una grande pedana inclinata da spingere con i piedi su binari a 45°', exercises: ['pressa'] },
+  { id: 'hack_squat', name: 'Hack squat', looks: 'pedana inclinata con imbottiture per le spalle e schienale che scorre su binari', exercises: ['hack_squat'] },
+  { id: 'leg_extension', name: 'Leg extension', looks: 'seduta con un rullo imbottito davanti alle caviglie da sollevare stendendo le gambe', exercises: ['leg_extension'] },
+  { id: 'leg_curl', name: 'Leg curl', looks: 'macchina sdraiata a pancia in giù o seduta con un rullo dietro alle caviglie da piegare', exercises: ['leg_curl'] },
+  { id: 'calf_piedi', name: 'Calf machine in piedi', looks: 'imbottiture sopra le spalle e un gradino per le punte dei piedi', exercises: ['calf_piedi'] },
+  { id: 'calf_seduto', name: 'Calf machine seduto', looks: 'seduta bassa con un cuscino sopra le ginocchia e un gradino per le punte', exercises: ['calf_seduto'] },
+  { id: 'rack', name: 'Rack / gabbia squat', looks: 'struttura a gabbia con montanti, ganci regolabili e barre di sicurezza per il bilanciere', exercises: ['squat', 'military', 'rematore_bil'] },
+  { id: 'panca_piana', name: 'Panca piana con supporti', looks: 'panca orizzontale con due supporti verticali per appoggiare il bilanciere', exercises: ['panca_piana', 'panca_stretta'] },
+  { id: 'panca_inclinata', name: 'Panca inclinata con supporti', looks: 'panca con schienale inclinato fisso e supporti per il bilanciere', exercises: ['panca_inclinata_bil'] },
+  { id: 'panca_regolabile', name: 'Panca regolabile', looks: 'panca singola con schienale a inclinazione regolabile, senza supporti per bilanciere', exercises: ['panca_inclinata_man', 'panca_piana_man', 'lento_man', 'croci_man', 'curl_inclinata', 'rematore_man', 'hip_thrust'] },
+  { id: 'scott', name: 'Panca Scott', looks: 'seduta con un leggio inclinato imbottito su cui appoggiare le braccia', exercises: ['curl_scott'] },
+  { id: 'torre', name: 'Torre trazioni e parallele', looks: 'struttura alta con sbarra per trazioni, maniglie parallele e schienale per sollevare le gambe', exercises: ['trazioni', 'dip', 'leg_raise'] },
+  { id: 'manubri', name: 'Rastrelliera manubri', looks: 'file di manubri su una rastrelliera', exercises: ['curl_man', 'hammer', 'alzate_laterali', 'alzate_post', 'affondi', 'curl_concentrato', 'rematore_man'] },
+  { id: 'bilanciere', name: 'Bilanciere e pedana', looks: 'bilanciere olimpico con dischi, spesso su una pedana a terra', exercises: ['stacco', 'stacco_rumeno', 'rematore_bil', 'curl_bil', 'hip_thrust', 'french_press'] },
+  { id: 'smith', name: 'Multipower (Smith machine)', looks: 'bilanciere fissato a due binari verticali con ganci di sicurezza', exercises: ['squat', 'panca_piana', 'panca_inclinata_bil', 'military'], note: 'Nel catalogo ci sono le versioni con bilanciere libero: il movimento è lo stesso, ma qui il bilanciere scorre guidato.' },
+  { id: 'shoulder_press', name: 'Shoulder press (macchina)', looks: "seduta con maniglie all'altezza delle spalle da spingere verso l'alto", exercises: [], muscle: 'SPALLE' },
+  { id: 'row_machine', name: 'Rematore a macchina', looks: 'seduta con appoggio per il petto e maniglie davanti da tirare verso di sé', exercises: [], muscle: 'DORSO' },
+  { id: 'abductor', name: 'Abductor / adductor', looks: "seduta con imbottiture all'esterno o all'interno delle ginocchia da aprire o chiudere", exercises: [], muscle: 'FEMORALI' },
+  { id: 'glute', name: 'Glute machine / kickback', looks: 'macchina con appoggio per busto e una pedana da spingere indietro con una gamba', exercises: [], muscle: 'FEMORALI' },
+  { id: 'ab_crunch', name: 'Macchina addominali', looks: 'seduta con imbottiture sul petto o maniglie sopra le spalle da piegare in avanti', exercises: [], muscle: 'ADDOME' },
+  { id: 'cardio', name: 'Attrezzo cardio', looks: 'tapis roulant, cyclette, ellittica, vogatore o stepper', exercises: [], note: "Gli attrezzi cardio non hanno serie e carichi: usali per il riscaldamento o registra l'attività in Salute e attività." }
+];

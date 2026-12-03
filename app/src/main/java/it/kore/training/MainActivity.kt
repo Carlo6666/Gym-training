@@ -49,6 +49,7 @@ import it.kore.training.ui.screens.BodyWeightScreen
 import it.kore.training.ui.screens.DayEditScreen
 import it.kore.training.ui.screens.DayScreen
 import it.kore.training.ui.screens.ExerciseDetailScreen
+import it.kore.training.ui.screens.MachineScanScreen
 import it.kore.training.ui.screens.GuideScreen
 import it.kore.training.ui.screens.HomeScreen
 import it.kore.training.ui.screens.LibraryScreen
@@ -169,6 +170,7 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
                 composable("workout") { WorkoutScreen(vm, nav) }
                 composable("guide") { GuideScreen(nav) }
                 composable("library") { LibraryScreen(nav) }
+                composable("scan") { MachineScanScreen(vm, nav) }
                 composable("day/{di}") { b -> DayScreen(vm, nav, b.arguments?.getString("di")?.toIntOrNull() ?: 0) }
                 composable("dayEdit/{di}") { b -> DayEditScreen(vm, nav, b.arguments?.getString("di")?.toIntOrNull() ?: 0) }
                 composable("exercise/{id}") { b -> ExerciseDetailScreen(vm, nav, b.arguments?.getString("id") ?: "") }

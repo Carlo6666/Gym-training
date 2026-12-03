@@ -36,7 +36,9 @@ fun LibraryScreen(nav: NavHostController) {
         (muscle == null || it.muscle == muscle) && (query.isBlank() || it.name.contains(query, ignoreCase = true))
     }
     Column(Modifier.fillMaxSize()) {
-        KTopBar("Libreria esercizi", onBack = { nav.popBackStack() })
+        KTopBar("Libreria esercizi", onBack = { nav.popBackStack() }) {
+            IconButton(onClick = { nav.navigate("scan") }) { Icon(Icons.Filled.PhotoCamera, "Fotografa il macchinario", tint = K.Accent) }
+        }
         OutlinedTextField(
             query, { query = it }, placeholder = { Text("Cerca esercizio") }, singleLine = true,
             leadingIcon = { Icon(Icons.Filled.Search, null) },
