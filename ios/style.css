@@ -331,7 +331,7 @@ a.tier-btn, .contact .out-btn { width: 100%; text-decoration: none; }
 .center { text-align: center; }
 .ed-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; margin-right: 6px; border-radius: 12px; background: var(--surface2); color: var(--accent); font-weight: 800; }
 .ed-btn .ic { width: 18px; height: 18px; }
-.fig-th { width: 64px; height: 64px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #33261A, #17120F); flex: none; overflow: hidden; display: grid; place-items: center; color: var(--muted); }
+.fig-th { width: 64px; height: 64px; border-radius: 14px; background: radial-gradient(circle at 50% 30%, #3A3A42, #0C0C0E); flex: none; overflow: hidden; display: grid; place-items: center; color: var(--muted); }
 .ex-card { display: flex; align-items: center; gap: 12px; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 8px 10px 8px 8px; margin-top: 10px; min-height: 82px; text-align: left; }
 .ex-card b { display: block; font-size: 16px; line-height: 1.25; }
 .ex-card small { display: block; margin-top: 3px; font-size: 11px; }
@@ -366,7 +366,7 @@ a.tier-btn, .contact .out-btn { width: 100%; text-decoration: none; }
 .pick-row { display: flex; align-items: center; width: 100%; padding: 8px 0; border-bottom: 1px solid var(--line); text-align: left; }
 .pick-row .fig-th { width: 52px; height: 52px; }
 .pick-row small { display: block; }
-.fig-anim { position: relative; height: 250px; border-radius: 22px; background: radial-gradient(circle at 50% 35%, #33261A, #17120F); overflow: hidden; }
+.fig-anim { position: relative; height: 250px; border-radius: 22px; background: radial-gradient(circle at 35% 20%, #3A3A42, #0C0C0E 75%); overflow: hidden; }
 .fig-anim .fig { position: absolute; inset: 8px 6px 0; }
 .fig-anim .tag { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; align-items: center; gap: 5px; background: rgba(0, 0, 0, .75); border-radius: 9px; padding: 3px 8px; font-size: 12px; font-weight: 800; }
 .fig-anim .tag .ic { width: 14px; height: 14px; }
@@ -492,7 +492,7 @@ a.tier-btn, .contact .out-btn { width: 100%; text-decoration: none; }
 .hm-sess h2 { font: 800 25px Inter, -apple-system, system-ui, sans-serif; margin: 4px 0 8px; }
 .hm-sess .xc { display: inline-block; font-weight: 700; font-size: 12px; background: var(--surface2); border-radius: 8px; padding: 4px 8px; margin-right: 6px; }
 .hm-figs { display: flex; gap: 6px; margin: 12px 0 14px; overflow: hidden; width: 100%; }
-.hm-figs span { flex: none; width: 44px; height: 44px; border-radius: 12px; background: radial-gradient(circle, #33261A, #17120F); padding: 2px; display: grid; place-items: center; color: var(--muted); }
+.hm-figs span { flex: none; width: 44px; height: 44px; border-radius: 12px; background: radial-gradient(circle at 50% 30%, #3A3A42, #0C0C0E); padding: 2px; display: grid; place-items: center; color: var(--muted); }
 .hm-sess .cta { width: 100%; }
 .hm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 .hm-tiles > * { min-width: 0; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; color: var(--text); }
