@@ -47,7 +47,7 @@ fun FigTile(id: String, size: Int = 56, k: Float = 1f) {
     val ctx = LocalContext.current
     Box(
         Modifier.size(size.dp).clip(RoundedCornerShape(14.dp))
-            .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF33261A), Color(0xFF17120F)))),
+            .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF3A3A42), Color(0xFF0C0C0E)))),
         contentAlignment = Alignment.Center
     ) {
         if (Figures.has(ctx, id)) FigureThumb(id, Modifier.fillMaxSize().padding(3.dp), k)
@@ -409,7 +409,7 @@ fun SideViewPanel(id: String) {
     Spacer(Modifier.height(12.dp))
     Box(
         Modifier.fillMaxWidth().aspectRatio(200f / 230f).clip(RoundedCornerShape(22.dp))
-            .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF33261A), Color(0xFF17120F))))
+            .background(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF3A3A42), Color(0xFF0C0C0E))))
     ) {
         FigureAnim(id, Modifier.fillMaxSize().padding(top = 28.dp), playing = playing, speed = if (slow) 0.5f else 1f) { label = it }
         Row(Modifier.align(Alignment.TopStart).padding(12.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 10.dp, vertical = 4.dp),

@@ -32,6 +32,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.atan2
+import kotlin.math.sqrt
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
@@ -45,8 +49,11 @@ import kotlin.math.sin
 object Figures {
     private class Fig(
         val work: Set<String>,
+        val cue: Set<String>,
+        val bal: String?,
         val anchor: Triple<String, Float, Float>,
         val a: Map<String, Float>,
+        val m: Map<String, Float>,
         val b: Map<String, Float>,
         val gear: List<JsonArray>,
         val face: Float,
@@ -60,13 +67,17 @@ object Figures {
         val text = runCatching { ctx.assets.open("figures.json").bufferedReader().use { it.readText() } }.getOrNull()
         val root = text?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.getOrNull() } ?: JsonObject(emptyMap())
         fun nums(o: JsonObject?) = o?.mapValues { it.value.jsonPrimitive.double.toFloat() } ?: emptyMap()
+        fun strs(e: kotlinx.serialization.json.JsonElement?) = e?.jsonArray?.map { it.jsonPrimitive.content }?.toSet() ?: emptySet()
         val m = root.mapValues { (_, v) ->
             val o = v.jsonObject
             val an = o["anchor"]!!.jsonArray
             Fig(
-                work = o["work"]?.jsonArray?.map { it.jsonPrimitive.content }?.toSet() ?: emptySet(),
+                work = strs(o["work"]),
+                cue = strs(o["cue"]),
+                bal = (o["bal"] as? JsonPrimitive)?.content,
                 anchor = Triple(an[0].jsonPrimitive.content, an[1].jsonPrimitive.double.toFloat(), an[2].jsonPrimitive.double.toFloat()),
                 a = nums(o["a"]?.jsonObject),
+                m = nums(o["m"]?.jsonObject),
                 b = nums(o["b"]?.jsonObject),
                 gear = o["gear"]?.jsonArray?.map { it.jsonArray } ?: emptyList(),
                 face = o["face"]?.jsonPrimitive?.doubleOrNull?.toFloat() ?: 90f,
@@ -96,40 +107,46 @@ object Figures {
         }
     }
 
-    // ---------------------------------------------------------------- geometria
+    // ---------------------------------------------------------------- geometria (stessa logica di ios/figures.js)
 
-    private object L { const val torso = 52f; const val neck = 10f; const val thigh = 44f; const val shin = 42f; const val upper = 29f; const val fore = 27f }
+    private object L { const val torso = 52f; const val neck = 10f; const val thigh = 44f; const val shin = 42f; const val upper = 31f; const val fore = 31f }
 
-    private val skin = Color(0xFFEBC9A6); private val skinB = Color(0xFFC9A483)
-    private val shirt = Color(0xFF2E2836); private val shirtB = Color(0xFF241F2B)
-    private val shorts = Color(0xFF4A3F55); private val hair = Color(0xFF2A1E16)
-    private val shoe = Color(0xFFF6F1EA); private val work = Color(0xFFFF7A30); private val workB = Color(0xFFD9621F)
-    private val metal = Color(0xFF8F8797); private val dark = Color(0xFF3A3342); private val gold = Color(0xFFF2B544)
-    private val cableC = Color(0xFFB9AEBD); private val floorC = Color(0xFF4A4052)
+    // manichino anatomico grigio, pantaloncini e scarpe neri, muscoli che lavorano in arancione luminoso, attenzione in rosso
+    private val styles = mapOf(
+        "S" to (Color(0xFFA9AAB1) to Color(0xFFE3E4E9)), "SF" to (Color(0xFF74757D) to Color(0xFFA0A1A9)),
+        "W" to (Color(0xFFF0682A) to Color(0xFFFFC08A)), "WF" to (Color(0xFFB4501F) to Color(0xFFE8874F)),
+        "SH" to (Color(0xFF141417) to Color(0xFF2E2E35)), "SHF" to (Color(0xFF0C0C0E) to Color(0xFF1C1C21)),
+        "SHOE" to (Color(0xFF1B1B1F) to Color(0xFF3A3A42)), "SHOEF" to (Color(0xFF111114) to Color(0xFF26262C)),
+        "SOLE" to (Color(0xFFE9E9EC) to Color(0xFFFFFFFF))
+    )
+    private val lineC = Color(0xFF6E6F77); private val detailC = Color(0xFF6C6D75); private val glowC = Color(0xFFFF7A30); private val cueC = Color(0xFFFF3B30)
+    private val metal = Color(0xFFB4B6BE); private val dark = Color(0xFF2A2B31); private val gold = Color(0xFFF2B544)
+    private val cableC = Color(0xFF9EA0A8); private val floorC = Color(0xFF2E2E35)
 
-    private fun P(p: Offset, a: Float, l: Float): Offset {
-        val r = a * PI.toFloat() / 180f
-        return Offset(p.x + l * sin(r), p.y - l * cos(r))
-    }
+    private fun rad(a: Float) = a * PI.toFloat() / 180f
+    private fun P(p: Offset, a: Float, l: Float): Offset = Offset(p.x + l * sin(rad(a)), p.y - l * cos(rad(a)))
+    private fun norm(a: Float): Float { val x = ((a % 360f) + 360f) % 360f; return if (x > 180f) x - 360f else x }
 
-    private class J(val q: Map<String, Float>, val pts: MutableMap<String, Offset>) {
+    private class J(val q: MutableMap<String, Float>, val pts: MutableMap<String, Offset>) {
         operator fun get(n: String): Offset = pts[n] ?: Offset.Zero
+        var hx = 0f; var toeA = 90f; var ftoeA = 90f
     }
 
-    private fun pose(f: Fig, k: Float): Map<String, Float> {
+    /** a → b, passando per m (se c'è) con una curva morbida. */
+    private fun pose(f: Fig, k: Float): MutableMap<String, Float> {
         val q = HashMap<String, Float>()
-        for ((key, va) in f.a) q[key] = va + ((f.b[key] ?: va) - va) * k
-        for ((key, vb) in f.b) if (key !in f.a) {
-            val base = if (key == "ka") 1f else 0f
-            q[key] = base + (vb - base) * k
+        for (key in f.a.keys + f.b.keys + f.m.keys) {
+            val va = f.a[key] ?: (if (key == "ka") 1f else 0f)
+            val vb = f.b[key] ?: va
+            val vm = f.m[key]
+            q[key] = if (vm != null) { val c = 2 * vm - (va + vb) / 2; (1 - k) * (1 - k) * va + 2 * k * (1 - k) * c + k * k * vb } else va + (vb - va) * k
         }
         return q
     }
 
-    private fun joints(f: Fig, k: Float): J {
-        val q = pose(f, k)
+    private fun chain(f: Fig, q: Map<String, Float>, torso: Float): J {
         val ka = q["ka"] ?: 1f
-        val torso = q["torso"] ?: 0f; val thigh = q["thigh"] ?: 180f; val shin = q["shin"] ?: 180f
+        val thigh = q["thigh"] ?: 180f; val shin = q["shin"] ?: 180f
         val upper = q["upper"] ?: 180f; val fore = q["fore"] ?: 180f
         val hip = Offset.Zero
         val sh = P(hip, torso, L.torso)
@@ -143,11 +160,160 @@ object Figures {
         val ref = pts[f.anchor.first] ?: hip
         val d = Offset(f.anchor.second - ref.x, f.anchor.third - ref.y - (q["lift"] ?: 0f))
         for (key in pts.keys.toList()) pts[key] = pts[key]!! + d
-        pts["neck"] = P(pts["sh"]!!, torso, L.neck)
-        pts["head"] = P(pts["sh"]!!, torso, L.neck + 10)
-        pts["toe"] = P(pts["ankle"]!!, q["toe"] ?: (shin - 90), 13f)
-        pts["ftoe"] = P(pts["fankle"]!!, q["toe"] ?: ((q["fshin"] ?: shin) - 90), 13f)
-        return J(q, pts)
+        return J(HashMap(q), pts)
+    }
+
+    private val noGround = setOf("step", "footplate", "footplate45", "pullbar", "sled")
+
+    private fun foot(ankle: Offset, shin: Float, q: Map<String, Float>, ground: Boolean): Float {
+        q["toe"]?.let { return it }
+        var a = shin - 90
+        if (ground && ankle.y - 13f * cos(rad(a)) > 192f) a = (acos(((ankle.y - 192f) / 13f).coerceIn(-1f, 1f)) * 180.0 / PI).toFloat()
+        return a
+    }
+
+    private fun joints(f: Fig, k: Float): J {
+        val q = pose(f, k)
+        var t = q["torso"] ?: 0f
+        if (f.bal != null) {
+            // busto calcolato perché il peso resti sopra il centro del piede
+            val target = f.anchor.second + (if (f.bal == "bar") -2f else 5f)
+            var lo = -20f; var hi = 100f
+            repeat(24) {
+                val mid = (lo + hi) / 2
+                val jj = chain(f, q, mid)
+                val x = if (f.bal == "bar") P(jj["sh"], mid - 90, 7f).x else jj["hand"].x
+                if (x < target) lo = mid else hi = mid
+            }
+            t = (lo + hi) / 2; q["torso"] = t
+        }
+        val j = chain(f, q, t)
+        val nt = norm(t)
+        j.hx = if (f.face == 90f && abs(nt) <= 100f) t - (nt * 0.35f).coerceIn(-22f, 22f) else t
+        j.pts["neck"] = P(j["sh"], j.hx, L.neck)
+        j.pts["head"] = P(j["sh"], j.hx, L.neck + 9)
+        val ground = f.gear.none { it[0].jsonPrimitive.content in noGround }
+        val shin = q["shin"] ?: 180f
+        j.toeA = foot(j["ankle"], shin, q, ground)
+        j.ftoeA = foot(j["fankle"], q["fshin"] ?: shin, q, ground)
+        j.pts["toe"] = P(j["ankle"], j.toeA, 13f)
+        j.pts["ftoe"] = P(j["fankle"], j.ftoeA, 13f)
+        return j
+    }
+
+    // ---------------------------------------------------------------- corpo
+
+    /** Capsula affusolata da p (raggio r1) a q (raggio r2). */
+    private fun cap(p: Offset, q: Offset, r1: Float, r2: Float): Path {
+        val path = Path()
+        val dx = q.x - p.x; val dy = q.y - p.y; val l0 = sqrt(dx * dx + dy * dy)
+        if (l0 < 0.01f) { path.addOval(androidx.compose.ui.geometry.Rect(p, r1)); return path }
+        val au = atan2(dy, dx); val th = acos(((r1 - r2) / l0).coerceIn(-0.99f, 0.99f))
+        val n = 7
+        for (i in 0..n) { val a = au + th - 2 * th * i / n; val x = q.x + r2 * cos(a); val y = q.y + r2 * sin(a); if (i == 0) path.moveTo(x, y) else path.lineTo(x, y) }
+        for (i in 0..n) { val a = au - th - (2 * PI.toFloat() - 2 * th) * i / n; path.lineTo(p.x + r1 * cos(a), p.y + r1 * sin(a)) }
+        path.close()
+        return path
+    }
+
+    private sealed class Op {
+        class Cap(val p: Offset, val q: Offset, val r1: Float, val r2: Float, val st: String) : Op()
+        class Line(val p: Offset, val q: Offset, val w: Float) : Op()
+        class Glow(val p: Offset, val r: Float) : Op()
+        class Eye(val p: Offset, val r: Float) : Op()
+    }
+
+    private fun body(f: Fig, j: J): List<Op> {
+        fun W(n: String) = n in f.work
+        val o = ArrayList<Op>()
+        fun st(w: Boolean, far: Boolean) = if (w) (if (far) "WF" else "W") else (if (far) "SF" else "S")
+        fun c(p: Offset, q: Offset, r1: Float, r2: Float, s: String) { o += Op.Cap(p, q, r1, r2, s) }
+        fun ln(p: Offset, q: Offset, w: Float = 0.7f) { o += Op.Line(p, q, w) }
+        fun dir(a: Float, l: Float) = P(Offset.Zero, a, l)
+
+        fun arm(sh0: Offset, el0: Offset, hand0: Offset, up: Float, fo: Float, far: Boolean) {
+            val d = if (far) Offset(-4f, -1f) else Offset.Zero
+            val sh = sh0 + d; val el = el0 + d; val hand = hand0 + d
+            val lu = (el - sh).getDistance(); val lf = (hand - el).getDistance()
+            c(sh, el, 5.6f, 4.2f, st(false, far))
+            c(P(sh, up, lu * 0.3f) + dir(up + 90, 1.8f), P(sh, up, lu * 0.85f) + dir(up + 90, 1.2f), 4.2f, 3.2f, st(W("triceps"), far))
+            c(P(sh, up, lu * 0.3f) + dir(up - 90, 1.8f), P(sh, up, lu * 0.8f) + dir(up - 90, 1.4f), 4.4f, 3.4f, st(W("biceps"), far))
+            c(sh, P(sh, up, min(12f, lu * 0.45f)), 7.2f, 4.8f, st(W("shoulder"), far))
+            c(el, hand, 4.3f, 2.8f, st(false, far))
+            c(el + dir(fo - 90, 0.8f), P(el, fo, lf * 0.5f), 4.8f, 3.3f, st(W("forearm"), far))
+            c(hand, P(hand, fo, 4f), 3.6f, 3.1f, st(false, far))
+            if (!far) ln(P(sh, up, 4f), P(sh, up, max(4.5f, lu * 0.8f)), 0.6f)
+        }
+
+        fun leg(hip0: Offset, knee0: Offset, ankle0: Offset, th: Float, sn: Float, ta: Float, far: Boolean) {
+            val d = if (far) Offset(-4f, -1f) else Offset.Zero
+            val hip = hip0 + d; val knee = knee0 + d; val ankle = ankle0 + d
+            val fr = dir(th - 90, 1f); val bk = dir(sn + 90, 1f)
+            c(hip, knee, 9f, 5.8f, st(false, far))
+            c(P(hip, th, 8f) + fr * 2.4f, P(hip, th, 37f) + fr * 1.2f, 7f, 4.6f, st(W("quads"), far))
+            c(P(hip, th, 10f) - fr * 2.6f, P(hip, th, 36f) - fr * 1.6f, 6.2f, 4.2f, st(W("hams"), far))
+            c(knee, ankle, 5f, 3.1f, st(false, far))
+            c(P(knee, sn, 6f) + bk * 2.6f, P(knee, sn, 25f) + bk * 1f, 5.6f, 3.2f, st(W("calves"), far))
+            c(hip, P(hip, th, 15f), 10f, 8.8f, if (far) "SHF" else "SH")
+            val heel = P(ankle, ta + 180, 3.5f) + dir(ta + 90, 1.5f)
+            c(heel, P(ankle, ta, 13f), 4.4f, 3.4f, if (far) "SHOEF" else "SHOE")
+            val dn = dir(ta + 90, 3.4f)
+            c(heel + dn, P(ankle, ta, 13f) + dn * 0.8f, 1.3f, 1.1f, "SOLE")
+            if (!far) { ln(P(hip, th, 20f), P(knee, th + 180, 4f)); if ("knee" in f.cue) o += Op.Glow(knee, 7f) }
+        }
+
+        val q = j.q
+        val t = q["torso"] ?: 0f; val h = j["hip"]; val s = j["sh"]; val face = f.face
+        val n = dir(t + face, 1f)
+        fun T(d: Float) = P(h, t, d)
+        val thigh = q["thigh"] ?: 180f; val shin = q["shin"] ?: 180f; val upper = q["upper"] ?: 180f; val fore = q["fore"] ?: 180f
+        arm(s, j["fel"], j["fhand"], q["fupper"] ?: upper, q["ffore"] ?: fore, true)
+        leg(h, j["fknee"], j["fankle"], q["fthigh"] ?: thigh, q["fshin"] ?: shin, j.ftoeA, true)
+        c(T(4f), T(30f), 11f, 12f, "S")
+        c(T(26f) + n * 1.5f, T(45f) + n * 0.5f, 13.5f, 12.5f, "S")
+        c(T(38f) + n * -3f, s + n * -2.5f, 9.5f, 7.5f, st(W("back"), false))
+        c(T(18f) + n * -7.5f, T(43f) + n * -7f, 4.4f, 7.6f, st(W("back"), false))
+        c(T(7f) + n * -8.2f, T(26f) + n * -8f, 4.6f, 4f, st(W("lowback"), false))
+        c(T(34f) + n * 9.5f, T(45f) + n * 8f, 6f, 6.6f, st(W("chest"), false))
+        c(T(10f) + n * 8.2f, T(29f) + n * 9.6f, 4.2f, 5f, st(W("abs"), false))
+        for (dd in listOf(15f, 20f, 25f)) ln(T(dd) + n * 5.5f, T(dd) + n * 12.5f, 0.6f)
+        ln(T(12f) + n * 9.4f, T(31f) + n * 11f, 0.5f)
+        ln(T(31f) + n * 4f, T(33f) + n * 13f, 0.7f)
+        c(T(-3f), T(11f), 12.5f, 12f, "SH")
+        c(h + n * -5f, T(5f) + n * -6f, 10.5f, 9.5f, if (W("glutes")) "W" else "SH")
+        if ("spine" in f.cue) for (i in 0 until 8) o += Op.Glow(T(6f + i * 6) + n * (-10.5f + i * 0.3f), 1.8f)
+        leg(h, j["knee"], j["ankle"], thigh, shin, j.toeA, false)
+        val hx = j.hx; val fa = hx + face
+        c(P(s, hx, -2f), j["neck"], 5f, 4.4f, "S")
+        c(P(s, hx, -1f) + n * -2f, P(s, hx, 8f) + dir(fa, 3f), 3f, 2.2f, "S")
+        val hc = j["head"]
+        c(P(hc, fa, -1.5f), P(hc, fa, 1.5f), 10.2f, 10.2f, "S")
+        c(P(P(hc, hx + 180, 4.5f), fa, 4f), P(P(hc, hx + 180, 7f), fa, 7.5f), 5.6f, 3.6f, "S")
+        c(P(P(hc, hx, 0.5f), fa, 9.2f), P(P(hc, hx + 180, 2.5f), fa, 11.4f), 1.6f, 1.4f, "S")
+        o += Op.Eye(P(P(hc, hx, 1.6f), fa, 7.5f), 1.1f)
+        c(P(hc, fa, -1.5f), P(P(hc, fa, -2.5f), hx + 180, 3f), 2.2f, 1.8f, "SF")
+        arm(s, j["el"], j["hand"], upper, fore, false)
+        return o
+    }
+
+    private fun DrawScope.drawBody(ops: List<Op>) {
+        for (op in ops) when (op) {
+            is Op.Cap -> {
+                val (base, hi) = styles[op.st] ?: styles.getValue("S")
+                if (op.st == "W" || op.st == "WF") {
+                    drawPath(cap(op.p, op.q, op.r1 + 4, op.r2 + 4), glowC, alpha = 0.13f)
+                    drawPath(cap(op.p, op.q, op.r1 + 2, op.r2 + 2), glowC, alpha = 0.22f)
+                }
+                val shape = cap(op.p, op.q, op.r1, op.r2)
+                drawPath(shape, base)
+                if (op.st != "SOLE") drawPath(shape, lineC, style = Stroke(0.5f))
+                val m = min(op.r1, op.r2); val hl = Offset(-0.28f * m, -0.38f * m)
+                drawPath(cap(op.p + hl, op.q + hl, op.r1 * 0.55f, op.r2 * 0.55f), hi, alpha = 0.55f)
+            }
+            is Op.Line -> drawLine(detailC, op.p, op.q, strokeWidth = op.w, cap = StrokeCap.Round, alpha = 0.7f)
+            is Op.Glow -> { drawCircle(cueC, op.r + 3, op.p, alpha = 0.25f); drawCircle(cueC, op.r, op.p, alpha = 0.85f) }
+            is Op.Eye -> drawCircle(Color(0xFF3A3B42), op.r, op.p)
+        }
     }
 
     // ---------------------------------------------------------------- disegno
@@ -218,7 +384,6 @@ object Figures {
     fun DrawScope.drawFigure(ctx: Context, id: String, k: Float, thumb: Boolean = false) {
         val f = load(ctx)[id] ?: return
         val j = joints(f, k)
-        fun W(n: String) = n in f.work
         // inquadratura (viewBox)
         var vx = 0f; var vy = -26f; var vw = 200f; var vh = 230f
         if (thumb) {
@@ -234,34 +399,9 @@ object Figures {
         withTransform({ translate(ox, oy); scale(s, s, Offset.Zero) }) {
             if (!thumb) drawLine(floorC, Offset(8f, 196f), Offset(192f, 196f), strokeWidth = 2f)
             val cx = (j["ankle"].x + j["hip"].x) / 2
-            drawOval(Color.Black, Offset(cx - 44, 192f), Size(88f, 8f), alpha = 0.3f)
+            drawOval(Color.Black, Offset(cx - 44, 192f), Size(88f, 8f), alpha = 0.45f)
             f.gear.forEach { gear(it, j, false) }
-            val o = Offset(-4f, -1f)
-            val arm = W("upper") || W("shoulder")
-            seg(j["sh"] + o, j["fel"] + o, 10f, if (arm) workB else skinB)
-            seg(j["fel"] + o, j["fhand"] + o, 9f, if (W("fore")) workB else skinB)
-            seg(j["hip"] + o, j["fknee"] + o, 14f, if (W("thigh")) workB else shorts, if (W("thigh")) 1f else 0.8f)
-            seg(j["fknee"] + o, j["fankle"] + o, 11f, if (W("shin")) workB else skinB)
-            seg(j["fankle"] + o, j["ftoe"] + o, 8f, Color(0xFFCFC7BF))
-            seg(j["hip"], j["knee"], 15f, if (W("thigh")) work else shorts)
-            seg(j["knee"], j["ankle"], 12f, if (W("shin")) work else skin)
-            seg(j["ankle"], j["toe"], 8f, shoe)
-            val t = j.q["torso"] ?: 0f
-            seg(j["hip"], j["sh"], 26f, if (W("back")) workB else shirt)
-            seg(P(j["hip"], t, 8f), P(j["hip"], t, 30f), 21f, if (W("back") || W("abs")) work else shirtB)
-            if (W("chest")) seg(P(j["hip"], t, 32f), P(j["hip"], t, 46f), 15f, work)
-            seg(j["hip"], P(j["hip"], t, 7f), 27f, shorts)
-            seg(j["sh"], j["neck"], 9f, skin)
-            val c = j["head"]; val fa = t + f.face
-            drawCircle(hair, 12.5f, c)
-            drawCircle(skin, 10.5f, P(c, fa, 2.5f))
-            drawCircle(skin, 2.4f, P(c, fa, 12.5f))
-            drawCircle(Color(0xFF1B1209), 1.5f, P(P(c, fa, 6.5f), t, 2.5f))
-            drawCircle(skinB, 2.6f, P(c, fa, -2f))
-            if (W("shoulder")) drawCircle(work, 8f, j["sh"])
-            seg(j["sh"], j["el"], 11f, if (arm) work else skin)
-            seg(j["el"], j["hand"], 10f, if (W("fore")) work else skin)
-            drawCircle(skin, 5f, j["hand"])
+            drawBody(body(f, j))
             f.gear.forEach { gear(it, j, true) }
         }
     }

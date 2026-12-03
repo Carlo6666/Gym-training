@@ -2,7 +2,7 @@
  "panca_piana": {
   "work": [
    "chest",
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "hip",
@@ -17,7 +17,7 @@
    "fore": 0
   },
   "b": {
-   "upper": 150,
+   "upper": 118,
    "fore": 0
   },
   "gear": [
@@ -36,7 +36,8 @@
  "panca_inclinata_bil": {
   "work": [
    "chest",
-   "fore"
+   "shoulder",
+   "triceps"
   ],
   "anchor": [
    "hip",
@@ -75,7 +76,8 @@
  "panca_inclinata_man": {
   "work": [
    "chest",
-   "fore"
+   "shoulder",
+   "triceps"
   ],
   "anchor": [
    "hip",
@@ -114,7 +116,7 @@
  "panca_piana_man": {
   "work": [
    "chest",
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "hip",
@@ -129,7 +131,7 @@
    "fore": 0
   },
   "b": {
-   "upper": 150,
+   "upper": 118,
    "fore": 0
   },
   "gear": [
@@ -148,7 +150,7 @@
  "dip": {
   "work": [
    "chest",
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "hand",
@@ -181,7 +183,7 @@
  "chest_press": {
   "work": [
    "chest",
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "hip",
@@ -306,8 +308,8 @@
    "fore": 0
   },
   "b": {
-   "upper": 340,
-   "fore": 340,
+   "upper": -20,
+   "fore": -20,
    "ka": 0.4
   },
   "gear": [
@@ -330,8 +332,8 @@
  },
  "lat_machine": {
   "work": [
-   "upper",
-   "back"
+   "back",
+   "biceps"
   ],
   "anchor": [
    "hip",
@@ -373,8 +375,8 @@
  },
  "trazioni": {
   "work": [
-   "upper",
-   "back"
+   "back",
+   "biceps"
   ],
   "anchor": [
    "hand",
@@ -403,9 +405,14 @@
   ]
  },
  "stacco": {
+  "cue": [
+   "spine"
+  ],
   "work": [
-   "back",
-   "thigh"
+   "lowback",
+   "glutes",
+   "hams",
+   "quads"
   ],
   "anchor": [
    "ankle",
@@ -413,16 +420,25 @@
    192
   ],
   "a": {
-   "torso": 58,
-   "thigh": 116,
-   "shin": 198,
-   "upper": 180,
-   "fore": 180
+   "torso": 62,
+   "thigh": 112,
+   "shin": 202,
+   "upper": 192,
+   "fore": 192
+  },
+  "m": {
+   "torso": 40,
+   "thigh": 160,
+   "shin": 184,
+   "upper": 186,
+   "fore": 186
   },
   "b": {
    "torso": 0,
    "thigh": 180,
-   "shin": 180
+   "shin": 180,
+   "upper": 180,
+   "fore": 180
   },
   "gear": [
    [
@@ -432,9 +448,12 @@
   ]
  },
  "rematore_bil": {
+  "cue": [
+   "spine"
+  ],
   "work": [
-   "upper",
-   "back"
+   "back",
+   "biceps"
   ],
   "anchor": [
    "ankle",
@@ -460,9 +479,12 @@
   ]
  },
  "rematore_man": {
+  "cue": [
+   "spine"
+  ],
   "work": [
-   "upper",
-   "back"
+   "back",
+   "biceps"
   ],
   "anchor": [
    "ankle",
@@ -496,9 +518,12 @@
   ]
  },
  "pulley": {
+  "cue": [
+   "spine"
+  ],
   "work": [
-   "upper",
-   "back"
+   "back",
+   "biceps"
   ],
   "anchor": [
    "hip",
@@ -513,7 +538,7 @@
    "fore": 90
   },
   "b": {
-   "torso": 354,
+   "torso": -6,
    "upper": 196,
    "fore": 86
   },
@@ -542,8 +567,8 @@
  },
  "lat_stretta": {
   "work": [
-   "upper",
-   "back"
+   "back",
+   "biceps"
   ],
   "anchor": [
    "hip",
@@ -619,7 +644,7 @@
  "military": {
   "work": [
    "shoulder",
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "ankle",
@@ -647,7 +672,7 @@
  "lento_man": {
   "work": [
    "shoulder",
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "hip",
@@ -794,8 +819,13 @@
    "upper": 84,
    "fore": 86
   },
+  "m": {
+   "upper": 30,
+   "fore": 60,
+   "ka": 0.5
+  },
   "b": {
-   "upper": 278,
+   "upper": -82,
    "fore": 12
   },
   "gear": [
@@ -813,7 +843,7 @@
  },
  "curl_bil": {
   "work": [
-   "fore"
+   "biceps"
   ],
   "anchor": [
    "ankle",
@@ -839,7 +869,7 @@
  },
  "curl_man": {
   "work": [
-   "fore"
+   "biceps"
   ],
   "anchor": [
    "ankle",
@@ -865,7 +895,7 @@
  },
  "curl_inclinata": {
   "work": [
-   "fore"
+   "biceps"
   ],
   "anchor": [
    "hip",
@@ -902,7 +932,7 @@
  },
  "curl_scott": {
   "work": [
-   "fore"
+   "biceps"
   ],
   "anchor": [
    "hip",
@@ -937,7 +967,8 @@
  },
  "hammer": {
   "work": [
-   "fore"
+   "biceps",
+   "forearm"
   ],
   "anchor": [
    "ankle",
@@ -963,7 +994,7 @@
  },
  "curl_concentrato": {
   "work": [
-   "fore"
+   "biceps"
   ],
   "anchor": [
    "hip",
@@ -994,8 +1025,8 @@
  },
  "panca_stretta": {
   "work": [
-   "chest",
-   "fore"
+   "triceps",
+   "chest"
   ],
   "anchor": [
    "hip",
@@ -1010,8 +1041,8 @@
    "fore": 0
   },
   "b": {
-   "upper": 158,
-   "fore": 2
+   "upper": 128,
+   "fore": 4
   },
   "gear": [
    [
@@ -1028,7 +1059,7 @@
  },
  "french_press": {
   "work": [
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "hip",
@@ -1060,7 +1091,7 @@
  },
  "pushdown": {
   "work": [
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "ankle",
@@ -1092,7 +1123,7 @@
  },
  "estensioni_sopra": {
   "work": [
-   "fore"
+   "triceps"
   ],
   "anchor": [
    "ankle",
@@ -1107,7 +1138,7 @@
    "fore": 226
   },
   "b": {
-   "fore": 22
+   "fore": 382
   },
   "gear": [
    [
@@ -1123,8 +1154,14 @@
   ]
  },
  "squat": {
+  "bal": "bar",
+  "cue": [
+   "spine",
+   "knee"
+  ],
   "work": [
-   "thigh"
+   "quads",
+   "glutes"
   ],
   "anchor": [
    "ankle",
@@ -1153,8 +1190,12 @@
   ]
  },
  "pressa": {
+  "cue": [
+   "knee"
+  ],
   "work": [
-   "thigh"
+   "quads",
+   "glutes"
   ],
   "anchor": [
    "hip",
@@ -1184,8 +1225,11 @@
   ]
  },
  "hack_squat": {
+  "cue": [
+   "knee"
+  ],
   "work": [
-   "thigh"
+   "quads"
   ],
   "anchor": [
    "ankle",
@@ -1212,8 +1256,12 @@
   ]
  },
  "affondi": {
+  "cue": [
+   "knee"
+  ],
   "work": [
-   "thigh"
+   "quads",
+   "glutes"
   ],
   "anchor": [
    "ankle",
@@ -1244,7 +1292,7 @@
  },
  "leg_extension": {
   "work": [
-   "thigh"
+   "quads"
   ],
   "anchor": [
    "hip",
@@ -1284,7 +1332,7 @@
  },
  "sissy": {
   "work": [
-   "thigh"
+   "quads"
   ],
   "anchor": [
    "ankle",
@@ -1299,15 +1347,19 @@
    "fore": 90
   },
   "b": {
-   "torso": 330,
+   "torso": -30,
    "thigh": 128,
    "shin": 232
   }
  },
  "stacco_rumeno": {
+  "cue": [
+   "spine"
+  ],
   "work": [
-   "back",
-   "thigh"
+   "hams",
+   "glutes",
+   "lowback"
   ],
   "anchor": [
    "ankle",
@@ -1322,9 +1374,11 @@
    "fore": 180
   },
   "b": {
-   "torso": 80,
-   "thigh": 170,
-   "shin": 186
+   "torso": 72,
+   "thigh": 150,
+   "shin": 176,
+   "upper": 200,
+   "fore": 200
   },
   "gear": [
    [
@@ -1335,7 +1389,8 @@
  },
  "hip_thrust": {
   "work": [
-   "thigh"
+   "glutes",
+   "hams"
   ],
   "anchor": [
    "ankle",
@@ -1369,8 +1424,7 @@
  },
  "leg_curl": {
   "work": [
-   "shin",
-   "thigh"
+   "hams"
   ],
   "face": 270,
   "anchor": [
@@ -1406,7 +1460,7 @@
  },
  "calf_piedi": {
   "work": [
-   "shin"
+   "calves"
   ],
   "anchor": [
    "ankle",
@@ -1438,7 +1492,7 @@
  },
  "calf_seduto": {
   "work": [
-   "shin"
+   "calves"
   ],
   "anchor": [
    "hip",
@@ -1527,7 +1581,7 @@
    "fore": 0
   },
   "b": {
-   "torso": 352,
+   "torso": -8,
    "thigh": 84,
    "shin": 90
   },
