@@ -554,7 +554,6 @@ a.tier-btn, .contact .out-btn { width: 100%; text-decoration: none; }
 .trainer-av { position: relative; flex: none; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; color: #fff; border: 2px solid var(--line);
   background: linear-gradient(135deg, #2E4A6B, #E9A23B); }
 .trainer-av.f { background: linear-gradient(135deg, #7A4B6E, #E9A23B); }
-.trainer-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .trainer-av.ring { border-color: var(--accent); animation: vb-pulse 1.4s ease-in-out infinite; }
 @keyframes vb-pulse { 50% { transform: scale(1.07); } }
 .trainer-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

@@ -31,8 +31,7 @@ Ogni modifica sul ramo `main` viene compilata da GitHub Actions. L'APK si scaric
   6 ripetizioni, poi 4, poi 3, poi 2 con 110"*: l'app capisce esercizio, attrezzo e kg/ripetizioni di ogni serie
   (il carico detto vale per le serie dopo). Altri comandi: *fatto 8 con 100*, *ripeti*, *salta recupero*,
   *quanto manca*, *prossimo esercizio*, *aggiungi serie*, *annulla*, *aiuto*, *stop*. Usa la sintesi e il
-  riconoscimento vocale del telefono, in italiano; l'app non ha il permesso Internet. I ritratti dei coach vanno in
-  `app/src/main/assets/trainers/` e `ios/brand/trainers/` (`lora.jpg`, `carlo.jpg`). Test del parser:
+  riconoscimento vocale del telefono, in italiano; l'app non ha il permesso Internet. Test del parser:
   `./gradlew testDebugUnitTest` (Android) e `node tools/voice-parser-test.js` (iPhone).
 
 ## Compilare in locale

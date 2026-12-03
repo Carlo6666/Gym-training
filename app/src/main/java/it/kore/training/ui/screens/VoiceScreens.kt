@@ -1,12 +1,10 @@
 package it.kore.training.ui.screens
 
-import android.graphics.BitmapFactory
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,9 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -36,18 +31,9 @@ import it.kore.training.voice.Trainer
 import it.kore.training.voice.VoicePhase
 import it.kore.training.voice.VoiceUi
 
-/**
- * Ritratto del coach. Se in assets/trainers/ c'è lora.jpg / carlo.jpg (o .png / .webp) lo usa,
- * altrimenti mostra l'iniziale su un cerchio colorato.
- */
+/** Iniziale del coach su un cerchio colorato (femminile / maschile). */
 @Composable
 fun TrainerAvatar(t: Trainer, size: Dp, ring: Boolean = false) {
-    val ctx = LocalContext.current
-    val bmp = remember(t) {
-        listOf("jpg", "png", "webp").firstNotNullOfOrNull { ext ->
-            runCatching { ctx.assets.open("trainers/${t.name.lowercase()}.$ext").use { BitmapFactory.decodeStream(it) } }.getOrNull()
-        }?.asImageBitmap()
-    }
     val pulse = rememberInfiniteTransition(label = "pulse")
     val s by pulse.animateFloat(1f, if (ring) 1.08f else 1f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "s")
     Box(
@@ -59,8 +45,7 @@ fun TrainerAvatar(t: Trainer, size: Dp, ring: Boolean = false) {
             ),
         contentAlignment = Alignment.Center
     ) {
-        if (bmp != null) Image(bmp, t.displayName, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Text(t.displayName.take(1), color = Color.White, fontWeight = FontWeight.Black, fontSize = (size.value * 0.42f).sp)
+        Text(t.displayName.take(1), color = Color.White, fontWeight = FontWeight.Black, fontSize = (size.value * 0.42f).sp)
     }
 }
 
@@ -79,7 +64,7 @@ fun VoiceStartDialog(ui: VoiceUi, onPick: (Trainer) -> Unit, onStart: () -> Unit
                     color = K.Muted, fontSize = 13.sp
                 )
                 Spacer(Modifier.height(14.dp))
-                Text("Scegli il tuo coach", fontWeight = FontWeight.SemiBold)
+                Text("Scegli la voce", fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Trainer.entries.forEach { t ->

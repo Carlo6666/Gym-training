@@ -10,8 +10,8 @@ import it.kore.training.data.SetType
 
 /** Le due voci del coach. L'immagine è un'illustrazione nell'app, la voce è quella di sintesi del telefono. */
 enum class Trainer(val displayName: String, val female: Boolean, val tagline: String) {
-    LORA("Lora", true, "La tua personal trainer"),
-    CARLO("Carlo", false, "Il tuo personal trainer");
+    LORA("Lora", true, "Voce femminile"),
+    CARLO("Carlo", false, "Voce maschile");
 
     val intro: String
         get() = if (female) "Ciao, sono Lora, la tua personal trainer." else "Ciao, sono Carlo, il tuo personal trainer."

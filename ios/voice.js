@@ -248,8 +248,8 @@ const VoiceParser = (() => {
 
 // =============================================================================== FRASI DEL COACH
 const TRAINERS = {
-  LORA: { name: 'Lora', female: true, tagline: 'La tua personal trainer', intro: 'Ciao, sono Lora, la tua personal trainer.' },
-  CARLO: { name: 'Carlo', female: false, tagline: 'Il tuo personal trainer', intro: 'Ciao, sono Carlo, il tuo personal trainer.' }
+  LORA: { name: 'Lora', female: true, tagline: 'Voce femminile', intro: 'Ciao, sono Lora, la tua personal trainer.' },
+  CARLO: { name: 'Carlo', female: false, tagline: 'Voce maschile', intro: 'Ciao, sono Carlo, il tuo personal trainer.' }
 };
 
 const VoiceScript = {
@@ -525,7 +525,7 @@ const Voice = (() => {
   // ---------------------------------------------------------------- interfaccia
   function avatar(key, size, ring = false) {
     const t = TRAINERS[key];
-    return `<span class="trainer-av${t.female ? ' f' : ''}${ring ? ' ring' : ''}" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px"><b>${t.name[0]}</b><img src="brand/trainers/${key.toLowerCase()}.jpg" alt="${t.name}" onerror="this.remove()"></span>`;
+    return `<span class="trainer-av${t.female ? ' f' : ''}${ring ? ' ring' : ''}" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px"><b>${t.name[0]}</b></span>`;
   }
   function renderBar() {
     let bar = document.getElementById('voicebar');
@@ -549,7 +549,7 @@ const Voice = (() => {
   }
   function dialog(dlg, btn) {
     return dlg('Modalità vocale', `<p class="muted t13">Allenati a mani libere: il coach ti dice esercizio, carico e ripetizioni, aspetta il tuo "fatto" e ti annuncia la serie dopo. Puoi anche dettare: "panca piana, 100 chili, 6 ripetizioni, poi 4, poi 2 con 110".</p>
-      <p class="sb mt12">Scegli il tuo coach</p><div class="trainer-pick mt8">${Object.keys(TRAINERS).map(k => `<button class="${k === trainer ? 'on' : ''}" data-a="voicePick" data-v="${k}">${avatar(k, 64)}<b>${TRAINERS[k].name}</b><small>${TRAINERS[k].tagline}</small></button>`).join('')}</div>
+      <p class="sb mt12">Scegli la voce</p><div class="trainer-pick mt8">${Object.keys(TRAINERS).map(k => `<button class="${k === trainer ? 'on' : ''}" data-a="voicePick" data-v="${k}">${avatar(k, 64)}<b>${TRAINERS[k].name}</b><small>${TRAINERS[k].tagline}</small></button>`).join('')}</div>
       <p class="muted t12 mt10">Usa la voce e il riconoscimento vocale del telefono, in italiano.${Rec ? '' : ' <b>Attenzione:</b> questo browser non ha il riconoscimento vocale, il coach potrà solo parlare.'}</p>`,
     btn('Annulla', 'data-a="closeModal"', 'var(--text)') + btn('<b>Avvia</b>', 'data-a="voiceStart"'));
   }
