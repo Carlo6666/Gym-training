@@ -239,6 +239,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 profile = it.profile.copy(oneRm = newOneRm)
             )
         }
+        // Salute e attività: riepilogo del battito della seduta (solo descrittivo, non cambia il programma)
+        try {
+            it.kore.training.health.HealthHub.get(getApplication()).onWorkoutFinished(finished.id, finished.startedAt, finished.endedAt!!)
+        } catch (_: Exception) {
+        }
         _summary.value = FinishSummary(
             s.title,
             ((finished.endedAt!! - s.startedAt) / 60000).toInt(),

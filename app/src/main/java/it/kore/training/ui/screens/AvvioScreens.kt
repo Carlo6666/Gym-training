@@ -605,6 +605,8 @@ fun HomeV5(vm: AppViewModel, nav: NavHostController, data: AppData, sel: Int, pl
                     Text("Vedi e modifica la scheda", color = K.Accent, fontWeight = FontWeight.Bold)
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            TodayActivityCard(nav)
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Tile("Questa settimana", "$thisWeek di ${p.daysPerWeek}", "allenamenti", Modifier.weight(1f), null)
                 when {

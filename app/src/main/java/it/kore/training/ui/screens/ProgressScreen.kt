@@ -190,6 +190,7 @@ fun SessionDetailScreen(vm: AppViewModel, nav: NavHostController, id: Long) {
                 StatTile(s.endedAt?.let { "${(it - s.startedAt) / 60000}'" } ?: "-", "Durata")
             }
             if (s.notes.isNotBlank()) { SectionTitle("Note"); Text(s.notes) }
+            SessionHealthCard(s.id, s.startedAt, s.endedAt)
             s.exercises.forEach { e ->
                 val ex = Exercises.get(e.exerciseId)
                 SectionTitle(ex.name)

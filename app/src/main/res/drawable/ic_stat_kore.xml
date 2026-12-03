@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icona della notifica "attività in corso": due impronte -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M8,3c2,0 3,2 3,5s-1,5 -3,5s-3,-2 -3,-5s1,-5 3,-5zM6,14h4v3a2,2 0,0 1,-4 0zM16,7c2,0 3,2 3,5s-1,5 -3,5s-3,-2 -3,-5s1,-5 3,-5zM14,18h4v1a2,2 0,0 1,-4 0z"/>
+</vector>
