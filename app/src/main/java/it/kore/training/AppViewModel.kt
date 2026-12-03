@@ -33,6 +33,12 @@ import it.kore.training.data.SetLog
 import it.kore.training.data.SetType
 import it.kore.training.data.Stats
 import it.kore.training.data.Technique
+import it.kore.training.voice.Trainer
+import it.kore.training.voice.VoiceCoach
+import it.kore.training.voice.VoiceCommand
+import it.kore.training.voice.VoiceParser
+import it.kore.training.voice.VoiceScript
+import it.kore.training.voice.VoiceUi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -162,19 +168,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun toggleDone(ei: Int, si: Int) {
-        val s = data.value.active ?: return
-        val e = s.exercises.getOrNull(ei) ?: return
-        val set = e.sets.getOrNull(si) ?: return
+        val nowDone = markDone(ei, si)
+        // con la modalità vocale attiva il coach annuncia la serie dopo anche quando la spunti a mano
+        if (nowDone && voice.ui.value.active) voice.say(afterDoneText(ei, si))
+    }
+
+    /** Spunta/toglie la spunta alla serie; true se ora è fatta. Fa partire il recupero. */
+    private fun markDone(ei: Int, si: Int): Boolean {
+        val s = data.value.active ?: return false
+        val e = s.exercises.getOrNull(ei) ?: return false
+        val set = e.sets.getOrNull(si) ?: return false
         val nowDone = !set.done
         updateSet(ei, si, set.copy(done = nowDone))
         if (nowDone) {
-            // propagate the weight to the next undone working sets if they are still empty or equal
             val isLast = e.sets.drop(si + 1).none { !it.done }
             val rest = if (set.type == SetType.WARMUP) 60 else e.restSec
             if (!isLast || ei < s.exercises.lastIndex) {
                 startRest(rest, Exercises.get(e.exerciseId).name)
             }
         }
+        return nowDone
     }
 
     fun addSet(ei: Int) = updateExercise(ei) { e ->
@@ -274,6 +287,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (System.currentTimeMillis() >= t.endAt) {
                     _timer.value = null
                     alertRestOver()
+                    if (voice.ui.value.active) voice.say("Recupero finito! " + voiceStatus())
                     break
                 }
                 delay(250)
@@ -323,6 +337,180 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
         } catch (_: SecurityException) {
         }
+    }
+
+    // ------------------------------------------------------------ modalità vocale
+
+    val voice = VoiceCoach(app) { alternatives -> handleVoice(alternatives) }
+    val voiceUi: StateFlow<VoiceUi> = voice.ui
+
+    /** Esercizio scelto a voce ("passiamo allo stacco"): il coach parte da lì. */
+    private var voiceFocus: Int? = null
+
+    /** Seduta prima dell'ultima modifica fatta a voce, per "annulla". */
+    private var voiceUndo: Session? = null
+
+    fun startVoice() {
+        if (data.value.active == null) return
+        voiceFocus = null
+        val t = voice.ui.value.trainer
+        voice.start("${t.intro} ${voiceStatus()} Quando finisci una serie di' fatto. Per sentire i comandi di' aiuto.")
+    }
+
+    fun stopVoice() = voice.stop()
+    fun pauseVoice() = voice.pause()
+    fun resumeVoice() = voice.resume(voiceStatus())
+    fun setTrainer(t: Trainer) = voice.setTrainer(t)
+    fun nextTrainerVoice() {
+        voice.nextVoice()
+        if (voice.ui.value.active) voice.say("Ti piace questa voce? ${voiceStatus()}")
+    }
+
+    override fun onCleared() {
+        voice.release()
+        super.onCleared()
+    }
+
+    private fun restLeftSec(): Int? = _timer.value?.let { ((it.endAt - System.currentTimeMillis()) / 1000).toInt().coerceAtLeast(0) }
+
+    /** "Panca piana bilanciere. Serie 2 di 4: 6 ripetizioni con 100 chili." (+ recupero se in corso). */
+    private fun voiceStatus(): String {
+        val s = data.value.active ?: return "Non c'è un allenamento in corso."
+        val c = VoiceScript.current(s, voiceFocus)
+            ?: return "Hai completato tutte le serie. Quando vuoi tocca Termina allenamento per salvare."
+        val rest = restLeftSec()?.let { "Sei in recupero, mancano ${VoiceScript.restPhrase(it)}. Poi: " } ?: ""
+        return rest + VoiceScript.setLine(s, c)
+    }
+
+    private fun afterDoneText(ei: Int, si: Int): String {
+        val s = data.value.active ?: return ""
+        val next = VoiceScript.current(s, voiceFocus)
+        return VoiceScript.afterDone(s, it.kore.training.voice.Cursor(ei, si), _timer.value?.total, next)
+    }
+
+    private fun handleVoice(alternatives: List<String>): String {
+        val s = data.value.active ?: run { voice.sayAndStop("Non c'è un allenamento in corso."); return "" }
+        val prefer = s.exercises.map { it.exerciseId }
+        val cmd = alternatives.asSequence().map { VoiceParser.parse(it, prefer) }.firstOrNull { it !is VoiceCommand.Unknown }
+            ?: VoiceCommand.Unknown(alternatives.first())
+        return when (cmd) {
+            is VoiceCommand.Done -> voiceDone(s, cmd)
+            is VoiceCommand.Log -> voiceLog(s, cmd)
+            VoiceCommand.Repeat -> voiceStatus()
+            VoiceCommand.SkipRest -> { skipRest(); voiceStatus() }
+            VoiceCommand.RestLeft -> restLeftSec()?.let { "Mancano ${VoiceScript.restPhrase(it)} di recupero." }
+                ?: ("Non sei in recupero. " + voiceStatus())
+            VoiceCommand.NextExercise -> {
+                val cur = VoiceScript.current(s, voiceFocus)?.ei ?: -1
+                val n = s.exercises.size
+                val next = (1..n).map { (cur + it) % n }.firstOrNull { i -> i != cur && s.exercises[i].sets.any { !it.done } }
+                if (next == null) "Non ci sono altri esercizi da fare. " + voiceStatus()
+                else { voiceFocus = next; skipRest(); "Passiamo a " + voiceStatus() }
+            }
+            VoiceCommand.AddSet -> {
+                val ei = VoiceScript.current(s, voiceFocus)?.ei ?: s.exercises.lastIndex
+                if (ei < 0) return "Non ci sono esercizi."
+                voiceUndo = s
+                addSet(ei)
+                val e = data.value.active!!.exercises[ei]
+                "Aggiunta una serie a ${VoiceScript.exName(e)}: ora sono ${e.sets.count { it.type == SetType.WORK }}."
+            }
+            VoiceCommand.Undo -> voiceUndo?.let { prev ->
+                voiceUndo = null
+                skipRest()
+                repo.update { d -> if (d.active?.id == prev.id) d.copy(active = prev) else d }
+                "Ho annullato l'ultima modifica. " + voiceStatus()
+            } ?: "Non c'è niente da annullare."
+            VoiceCommand.Help -> VoiceScript.HELP
+            VoiceCommand.Finish -> "Per salvare la seduta tocca Termina allenamento, così puoi anche dire come ti sei sentito."
+            VoiceCommand.Stop -> { voice.sayAndStop("Modalità vocale disattivata. Buon allenamento!"); "" }
+            is VoiceCommand.Unknown -> "Non ho capito: ${cmd.text}. Di' aiuto per sentire i comandi."
+        }
+    }
+
+    private fun voiceDone(s: Session, cmd: VoiceCommand.Done): String {
+        val c = VoiceScript.current(s, voiceFocus) ?: return "Hai già completato tutte le serie. Tocca Termina allenamento per salvare."
+        voiceUndo = s
+        val e = s.exercises[c.ei]
+        val x = e.sets[c.si]
+        if (cmd.weight != null || cmd.reps != null) {
+            // i valori detti valgono per questa serie; il nuovo carico passa anche alle serie dopo con lo stesso peso
+            updateExercise(c.ei) { ex ->
+                ex.copy(sets = ex.sets.mapIndexed { i, y ->
+                    when {
+                        i == c.si -> y.copy(weight = cmd.weight ?: y.weight, reps = cmd.reps ?: y.reps)
+                        cmd.weight != null && i > c.si && !y.done && y.type == x.type && y.weight == x.weight -> y.copy(weight = cmd.weight)
+                        else -> y
+                    }
+                })
+            }
+        }
+        markDone(c.ei, c.si)
+        return afterDoneText(c.ei, c.si)
+    }
+
+    private fun voiceLog(s: Session, cmd: VoiceCommand.Log): String {
+        voiceUndo = s
+        var ei = cmd.exerciseId?.let { id -> s.exercises.indexOfFirst { it.exerciseId == id }.takeIf { it >= 0 } }
+        if (cmd.exerciseId != null && ei == null) ei = addExerciseToSession(cmd.exerciseId, cmd.sets)
+        ei = ei ?: VoiceScript.current(s, voiceFocus)?.ei ?: return "Dimmi anche l'esercizio, per esempio: panca piana, 100 chili, 6 ripetizioni."
+        voiceFocus = ei
+        val name = VoiceScript.exName(data.value.active!!.exercises[ei])
+
+        if (cmd.sets.isEmpty() && cmd.weight == null) {
+            voiceUndo = null
+            return if (data.value.active!!.exercises[ei].sets.all { it.done }) "Hai già completato $name. " + run { voiceFocus = null; voiceStatus() }
+            else "Ok, " + voiceStatus()
+        }
+        if (cmd.sets.isEmpty()) {
+            val w = cmd.weight!!
+            updateExercise(ei) { e -> e.copy(sets = e.sets.map { if (!it.done && it.type != SetType.WARMUP) it.copy(weight = w) else it }) }
+            return "Ok, ${VoiceScript.kg(w)} chili sulle prossime serie di $name. " + voiceStatus()
+        }
+
+        val applied = mutableListOf<SetLog>()
+        updateExercise(ei) { e ->
+            applied.clear()
+            val sets = e.sets.toMutableList()
+            val targets = sets.indices.filter { !sets[it].done && sets[it].type != SetType.WARMUP }
+            var lastW = targets.firstOrNull()?.let { sets[it].weight } ?: (sets.lastOrNull()?.weight ?: 0.0)
+            cmd.sets.forEachIndexed { k, sp ->
+                val base = targets.getOrNull(k)?.let { sets[it] } ?: SetLog(SetType.WORK, lastW, sp.reps, e.rir)
+                val w = sp.weight ?: base.weight.takeIf { it > 0 } ?: lastW
+                lastW = w
+                val y = base.copy(weight = w, reps = sp.reps, rir = sp.rir ?: base.rir, done = cmd.done)
+                applied += y
+                if (k < targets.size) sets[targets[k]] = y else sets += y
+            }
+            // se dici di aver fatto le serie, anche il riscaldamento prima di loro è passato
+            if (cmd.done) sets.indices.filter { sets[it].type == SetType.WARMUP && !sets[it].done }.forEach { sets[it] = sets[it].copy(done = true) }
+            e.copy(sets = sets)
+        }
+        val summary = VoiceScript.setsSummary(applied)
+        return if (cmd.done) {
+            if (data.value.active!!.exercises[ei].sets.all { it.done }) voiceFocus = null
+            "Registrato $name: $summary. " + voiceStatus()
+        } else {
+            "Ho impostato $name: $summary. " + voiceStatus() + " Di' fatto alla fine di ogni serie."
+        }
+    }
+
+    /** Esercizio nominato a voce che non è nella seduta: lo aggiunge in fondo. */
+    private fun addExerciseToSession(exerciseId: String, sets: List<it.kore.training.voice.SpokenSet>): Int {
+        val ex = Exercises.get(exerciseId)
+        val reps = sets.map { it.reps }.ifEmpty { listOf(10) }
+        val base = ex.category == Category.BASE
+        updateActive { s ->
+            s.copy(exercises = s.exercises + SessionExercise(
+                slotKey = "voce:$exerciseId",
+                exerciseId = exerciseId,
+                repMin = reps.min(), repMax = reps.max(), rir = 2,
+                restSec = if (base) 150 else 90,
+                tempo = "2-0-1-0",
+                sets = if (sets.isEmpty()) List(3) { SetLog(SetType.WORK, 0.0, 10, 2) } else emptyList()
+            ))
+        }
+        return data.value.active!!.exercises.lastIndex
     }
 
     companion object {

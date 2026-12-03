@@ -1,0 +1,3 @@
+Ritratti dei coach della modalità vocale.
+Metti qui lora.jpg (o .png/.webp) e carlo.jpg: l'app li mostra al posto dell'iniziale.
+Formato consigliato: quadrato, almeno 256x256, viso al centro.
