@@ -1,57 +1,85 @@
-name: Build APK
+name: Android CI and protected release
 
 on:
   push:
-    branches: [ main ]
-    paths-ignore: [ 'ios/**', '.github/workflows/pages.yml' ]
+    branches: [main]
+  pull_request:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Build and publish a signed release (main only)'
+        type: boolean
+        default: false
+        required: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: gradle/actions/setup-gradle@v4
-
-      - name: Unit tests
+      - run: chmod +x gradlew && ./gradlew --no-daemon testDebugUnitTest
+      - name: Check merged manifest without Internet permission
         run: |
-          chmod +x gradlew
-          ./gradlew testDebugUnitTest --stacktrace
-
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
-
-      - name: Privacy check (no INTERNET permission) and test summary
-        run: |
+          ./gradlew --no-daemon processDebugMainManifest
           M=$(find app/build/intermediates -path '*debug*' -name AndroidManifest.xml | grep -i merged | head -1)
-          echo "Merged manifest: $M"
-          grep -o 'android.permission[.a-zA-Z_]*' "$M" | sort -u
-          if grep -q 'android.permission.INTERNET' "$M"; then echo "INTERNET permission found: health data must stay on device"; exit 1; fi
-          for f in app/build/test-results/testDebugUnitTest/*.xml; do grep -o '<testsuite [^>]*' "$f" | grep -o 'name="[^"]*"\|tests="[0-9]*"\|failures="[0-9]*"\|errors="[0-9]*"' | tr '\n' ' '; echo; done
+          test -n "$M"
+          ! grep -q 'android.permission.INTERNET' "$M"
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk KORE-Training.apk
-
+  release:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build signed release
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-release.jks
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          for variable in ANDROID_KEYSTORE_B64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            test -n "${!variable}" || { echo "Required signing secret missing: $variable"; exit 1; }
+          done
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/KORE-Training.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify out/KORE-Training.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: KORE-Training-apk
-          path: KORE-Training.apk
-
-      - name: Publish to the "latest" release
-        if: github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+          name: signed-release
+          path: out/KORE-Training.apk
+      - uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: KORE Training (ultima versione)
-          body: APK compilato automaticamente dall'ultimo commit su main. Scaricalo dal telefono e installalo.
-          files: KORE-Training.apk
+          tag_name: release-${{ github.run_number }}
+          name: kore ${{ github.run_number }}
+          files: out/KORE-Training.apk
           make_latest: true

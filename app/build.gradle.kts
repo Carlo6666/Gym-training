@@ -18,20 +18,26 @@ android {
         versionName = "1.1"
     }
 
+    // Release signing only from protected CI secrets or a local secure environment.
+    // The debug signing identity is never used for distribution.
+    val signingPath = System.getenv("ANDROID_KEYSTORE_PATH")
+    val signingStorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+    val signingAlias = System.getenv("ANDROID_KEY_ALIAS")
+    val signingKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+    val signingAvailable = listOf(signingPath, signingStorePassword, signingAlias, signingKeyPassword).all { !it.isNullOrBlank() }
     signingConfigs {
-        getByName("debug") {
-            // fixed debug key committed to the repo, so every CI build can update the installed app
-            storeFile = file("debug.keystore")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
+        if (signingAvailable) create("releaseSecure") {
+            storeFile = file(requireNotNull(signingPath))
+            storePassword = signingStorePassword
+            keyAlias = signingAlias
+            keyPassword = signingKeyPassword
         }
     }
 
     buildTypes {
-        release {
+        getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            if (signingAvailable) signingConfig = signingConfigs.getByName("releaseSecure")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

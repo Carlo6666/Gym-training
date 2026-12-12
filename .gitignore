@@ -7,3 +7,10 @@ local.properties
 .DS_Store
 captures/
 .kotlin/
+
+# Never commit signing material or local secrets.
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
