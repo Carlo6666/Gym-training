@@ -1,5 +1,5 @@
 // KORE Training · service worker: l'app funziona offline dopo la prima apertura.
-const VERSION = 'kore-v9';
+const VERSION = 'kore-v10';
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'logic.js', 'figures.js', 'app.js', 'voice.js', 'schede.js', 'avvio.js', 'corpo.js', 'salute.js', 'macchinari.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'brand/logo1.png', 'brand/symbol1.png',
@@ -10,13 +10,13 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('kore-v') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // stale-while-revalidate: risponde subito dalla cache e aggiorna in background
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin || !req.url.startsWith(self.registration.scope)) return;
   e.respondWith(caches.open(VERSION).then(async cache => {
     const cached = await cache.match(req, { ignoreSearch: true });
     const network = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
