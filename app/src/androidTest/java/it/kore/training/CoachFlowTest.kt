@@ -21,6 +21,7 @@ class CoachFlowTest {
 
     private fun shot(n: String) {
         rule.waitForIdle()
+        Thread.sleep(900) // la cattura è del sistema: aspetta che il fotogramma sia a schermo
         val i = InstrumentationRegistry.getInstrumentation()
         val f = File(i.targetContext.getExternalFilesDir(null), "$n.png")
         i.uiAutomation.takeScreenshot()?.let { b -> f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } }
@@ -75,13 +76,19 @@ class CoachFlowTest {
         rule.runOnUiThread {
             val e = vm.data.value.active!!.exercises[ei]
             e.sets.forEachIndexed { i, x -> if (x.type == it.kore.training.data.SetType.WORK) { vm.updateSet(ei, i, x.copy(weight = 92.0, reps = 7)) } }
-            e.sets.indices.forEach { vm.toggleDone(ei, it) }
+            var work = 0 // riscaldamento e prime due serie: tante quante ne ha la volta precedente
+            e.sets.forEachIndexed { i, x -> if (x.type != it.kore.training.data.SetType.WORK || work++ < 2) vm.toggleDone(ei, i) }
             vm.skipRest()
         }
         await("serie: volume"); text("serie: volume").performScrollTo(); shot("14-dal-vivo")
         tap("Aggiungi stripping"); await("Ripetizioni fatte")
         rule.onNodeWithText("Ripetizioni fatte").performTextInput("6"); rule.onNodeWithText("Aggiungi").performClick()
         await("Stripping: "); shot("15-stripping")
+        rule.runOnUiThread {
+            vm.data.value.active!!.exercises[ei].sets.forEachIndexed { i, x -> if (!x.done) vm.toggleDone(ei, i) }
+            vm.skipRest()
+        }
+        await("di volume")
         val id = vm.data.value.active!!.id
         rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("TERMINA ALLENAMENTO"))
         rule.onNodeWithText("TERMINA ALLENAMENTO").performClick(); await("Concludere la seduta?")
