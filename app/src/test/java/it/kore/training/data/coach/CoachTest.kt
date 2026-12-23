@@ -95,6 +95,25 @@ class CoachTest {
         assertEquals(1, r.sessions.size); assertEquals(1, r.warnings.size)
     }
 
+    /** Storico ricostruito (numeri inventati): solo sedute, senza profilo, con una seduta di sole note. */
+    @Test fun rebuilt_history_file_merges_once_and_old_import_refuses_it() {
+        val t = """{"version":"storico-solo-unione","history":[
+            {"id":1780912800000,"title":"Storico X1","startedAt":1780912800000,"endedAt":null,"phase":0,"meso":0,"week":1,"dayIndex":0,"notes":"periodo","feeling":3,
+             "exercises":[{"slotKey":"storico:X1","exerciseId":"squat","repMin":4,"repMax":5,"rir":0,"restSec":0,"tempo":"","note":"","sets":[
+               {"type":"WORK","weight":60.0,"reps":5,"rir":null,"done":true},{"type":"WORK","weight":60.0,"reps":4,"rir":null,"done":true}]}]},
+            {"id":1781517600000,"title":"Storico X2","startedAt":1781517600000,"endedAt":null,"phase":0,"meso":0,"week":1,"dayIndex":0,"exercises":[],"notes":"10,20,30","feeling":3}],
+            "bodyWeight":[],"bodyChecks":[]}"""
+        val local = FakeData.app()
+        val a = HistoryImport.merge(local, CoachStore(), ok(t))
+        assertEquals(2, a.sessions.added); assertTrue(a.app.history.containsAll(local.history)); assertEquals(local.profile, a.app.profile)
+        assertFalse(HistoryImport.merge(a.app, CoachStore(), ok(t)).hasChanges)
+        assertEquals(540.0, Stats.volumeSeries(a.app.history, "squat").single().value, 0.0)
+        assertEquals(60.0, Compare.previous(a.app.history, "squat", Long.MAX_VALUE)!!.sets.first().weight, 0.0)
+        val again = CoachBackup.encode(a.app, CoachStore())
+        assertFalse("anche dall'export futuro nessun doppione", HistoryImport.merge(a.app, CoachStore(), ok(again)).hasChanges)
+        assertThrows("la vecchia importazione sostitutiva lo rifiuta", Exception::class.java) { Repository.json.decodeFromString(AppData.serializer(), t) }
+    }
+
     // ---------------------------------------------------------------- copie
 
     @Test fun backup_round_trip_and_stable_compatibility() {
