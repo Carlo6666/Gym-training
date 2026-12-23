@@ -54,11 +54,16 @@ data class CoachDecision(
     val appliedOneOff: OneOff? = null
 )
 
+/** Obiettivo confermato dall'utente per la prossima volta che fa l'esercizio. Non cambia i carichi da solo. */
+@Serializable
+data class ExerciseGoal(val exerciseId: String, val createdAt: Long, val kg: Double, val reps: Int, val text: String)
+
 @Serializable
 data class CoachStore(
     val version: Int = 1,
     val diary: List<DiaryEntry> = emptyList(),
-    val decisions: List<CoachDecision> = emptyList()
+    val decisions: List<CoachDecision> = emptyList(),
+    val goals: List<ExerciseGoal> = emptyList()
 ) {
     fun entry(day: Long): DiaryEntry? = diary.firstOrNull { it.epochDay == day }
 }

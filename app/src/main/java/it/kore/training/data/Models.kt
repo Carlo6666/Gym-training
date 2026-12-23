@@ -122,8 +122,15 @@ data class SetLog(
     val weight: Double = 0.0,
     val reps: Int = 0,
     val rir: Int? = null,
-    val done: Boolean = false
+    val done: Boolean = false,
+    /** Momento in cui la serie è stata spuntata: serve per l'intervallo reale. Null nello storico più vecchio. */
+    val doneAt: Long? = null,
+    /** Scalate dello stripping, fatte subito dopo questa serie. */
+    val drops: List<DropLog> = emptyList()
 )
+
+@Serializable
+data class DropLog(val weight: Double, val reps: Int)
 
 @Serializable
 data class SessionExercise(

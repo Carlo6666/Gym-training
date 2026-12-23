@@ -64,5 +64,33 @@ class CoachFlowTest {
         text("Sonno e prestazione").performScrollTo(); shot("11-settimane-ipotesi")
         rule.onNodeWithContentDescription("Indietro").performClick()
         tap("Storico e copie"); await("Ripristina"); shot("12-copie")
+        rule.onNodeWithContentDescription("Indietro").performClick()
+
+        // allenamento: ultima volta, confronto dal vivo, stripping, confronto finale, obiettivo
+        rule.onNodeWithContentDescription("Indietro").performClick()
+        await("Programma"); rule.onNodeWithText("Oggi").performClick(); rule.waitForIdle()
+        rule.runOnUiThread { vm.startSession(0) }
+        tap("Riprendi"); await("Ultima volta, "); shot("13-ultima-volta")
+        val ei = 0
+        rule.runOnUiThread {
+            val e = vm.data.value.active!!.exercises[ei]
+            e.sets.forEachIndexed { i, x -> if (x.type == it.kore.training.data.SetType.WORK) { vm.updateSet(ei, i, x.copy(weight = 92.0, reps = 7)) } }
+            e.sets.indices.forEach { vm.toggleDone(ei, it) }
+            vm.skipRest()
+        }
+        await("serie: volume"); text("serie: volume").performScrollTo(); shot("14-dal-vivo")
+        tap("Aggiungi stripping"); await("Ripetizioni fatte")
+        rule.onNodeWithText("Ripetizioni fatte").performTextInput("6"); rule.onNodeWithText("Aggiungi").performClick()
+        await("Stripping: "); shot("15-stripping")
+        val id = vm.data.value.active!!.id
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("TERMINA ALLENAMENTO"))
+        rule.onNodeWithText("TERMINA ALLENAMENTO").performClick(); await("Concludere la seduta?")
+        rule.onNodeWithText("Salva").performClick()
+        await("Ripetizioni a parità di carico"); shot("16-confronto")
+        val done = vm.data.value.history.first { it.id == id }
+        assertEquals(1, done.exercises[ei].sets.sumOf { it.drops.size }); assertTrue(done.exercises[ei].sets.all { it.doneAt != null })
+        assertTrue(vm.coach.store.value.goals.isEmpty())
+        tap("Conferma obiettivo"); await("Obiettivo confermato"); shot("17-obiettivo")
+        assertEquals(1, vm.coach.store.value.goals.size)
     }
 }

@@ -202,6 +202,7 @@ fun SessionDetailScreen(vm: AppViewModel, nav: NavHostController, id: Long) {
                 StatTile(s.endedAt?.let { "${(it - s.startedAt) / 60000}'" } ?: "-", "Durata")
             }
             if (s.notes.isNotBlank()) { SectionTitle("Note"); Text(s.notes) }
+            OutlinedButton(onClick = { nav.navigate("coach/compare/${s.id}") }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) { Text("Confronto con la volta precedente", color = K.Accent) }
             SessionHealthCard(s.id, s.startedAt, s.endedAt)
             s.exercises.forEach { e ->
                 val ex = Exercises.get(e.exerciseId)

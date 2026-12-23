@@ -133,7 +133,8 @@ object HistoryImport {
     private fun checkSession(s: Session, maxTime: Long): String? = when {
         s.startedAt < MIN_TIME || s.startedAt > maxTime -> "data non valida"
         s.endedAt != null && s.endedAt < s.startedAt -> "la fine precede l'inizio"
-        s.exercises.any { e -> e.sets.any { !it.weight.isFinite() || it.weight < 0 || it.weight > 2000 || it.reps < 0 || it.reps > 1000 } } ->
+        s.exercises.any { e -> e.sets.any { !it.weight.isFinite() || it.weight < 0 || it.weight > 2000 || it.reps < 0 || it.reps > 1000 ||
+            it.drops.any { d -> !d.weight.isFinite() || d.weight < 0 || d.weight > 2000 || d.reps !in 0..1000 } } } ->
             "carico o ripetizioni non validi"
         else -> null
     }
@@ -151,7 +152,7 @@ object HistoryImport {
 
     /** Le serie davvero fatte: due sedute con lo stesso lavoro nello stesso momento sono la stessa seduta. */
     private fun work(s: Session): String = s.exercises.joinToString("|") { e ->
-        e.exerciseId + ":" + e.sets.filter { it.done }.joinToString(",") { "${it.type.name}/${it.weight}/${it.reps}" }
+        e.exerciseId + ":" + e.sets.filter { it.done }.joinToString(",") { "${it.type.name}/${it.weight}/${it.reps}" + it.drops.joinToString("") { d -> "+${d.weight}/${d.reps}" } }
     }
 
     private fun hasWork(s: Session) = s.exercises.any { e -> e.sets.any { it.done } }

@@ -12,7 +12,10 @@ object Stats {
 
     fun workSets(e: SessionExercise) = e.sets.filter { it.done && it.type != SetType.WARMUP }
 
-    fun volume(s: Session): Double = s.exercises.sumOf { e -> workSets(e).sumOf { it.weight * it.reps } }
+    /** kg × ripetizioni della serie, comprese le scalate dello stripping. */
+    fun setVolume(x: SetLog): Double = x.weight * x.reps + x.drops.sumOf { it.weight * it.reps }
+
+    fun volume(s: Session): Double = s.exercises.sumOf { e -> workSets(e).sumOf { setVolume(it) } }
 
     fun setCount(s: Session): Int = s.exercises.sumOf { workSets(it).size }
 
@@ -29,7 +32,7 @@ object Stats {
 
     fun volumeSeries(history: List<Session>, exerciseId: String): List<Point> =
         history.sortedBy { it.startedAt }.mapNotNull { s ->
-            val v = s.exercises.filter { it.exerciseId == exerciseId }.sumOf { e -> workSets(e).sumOf { it.weight * it.reps } }
+            val v = s.exercises.filter { it.exerciseId == exerciseId }.sumOf { e -> workSets(e).sumOf { setVolume(it) } }
             if (v > 0) Point(day(s.startedAt), v) else null
         }
 
@@ -134,13 +137,13 @@ object Progression {
         val series = prevSessions.mapNotNull { s ->
             val ex = s.exercises.filter { it.exerciseId == exerciseId }
             val e1 = ex.maxOfOrNull { Stats.bestE1rm(it) } ?: 0.0
-            val vol = ex.sumOf { e -> Stats.workSets(e).sumOf { it.weight * it.reps } }
+            val vol = ex.sumOf { e -> Stats.workSets(e).sumOf { Stats.setVolume(it) } }
             if (e1 > 0) e1 to vol else null
         }.takeLast(8)
 
         val curSets = current?.let { Stats.workSets(it) } ?: emptyList()
         val curE1 = curSets.maxOfOrNull { Calc.e1rm(it.weight, it.reps, it.rir) } ?: 0.0
-        val curVol = curSets.sumOf { it.weight * it.reps }
+        val curVol = curSets.sumOf { Stats.setVolume(it) }
 
         val prev = series.lastOrNull()
         val e1Pct = if (prev != null && curE1 > 0) (curE1 - prev.first) / prev.first * 100 else null

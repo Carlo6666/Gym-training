@@ -21,7 +21,10 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - name: Test logici (candidata e versione stabile)
-        run: ./gradlew testCoachUnitTest testDebugUnitTest --stacktrace
+        run: |
+          # il server delle librerie a volte rifiuta per troppe richieste: si riprova solo lo scaricamento
+          for i in 1 2 3 4; do ./gradlew -q :app:dependencies --configuration coachRuntimeClasspath > /dev/null && break; sleep 60; done
+          ./gradlew testCoachUnitTest testDebugUnitTest --stacktrace
       - name: Compila
         run: ./gradlew assembleCoach assembleCoachAndroidTest --stacktrace
       - name: Privacy (niente INTERNET, app separata, niente backup cloud)

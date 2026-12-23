@@ -76,6 +76,7 @@ import it.kore.training.ui.screens.HealthDevicesScreen
 import it.kore.training.ui.screens.HealthSettingsScreen
 import it.kore.training.health.HealthHub
 import it.kore.training.ui.screens.CoachScreen
+import it.kore.training.ui.screens.CompareScreen
 import it.kore.training.ui.screens.DiaryScreen
 import it.kore.training.ui.screens.ImportHistoryScreen
 import it.kore.training.ui.screens.SuggestionScreen
@@ -198,6 +199,7 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
                 composable("coach") { CoachScreen(vm, nav) }
                 composable("coach/diary/{day}") { b -> DiaryScreen(vm, nav, b.arguments?.getString("day")?.toLongOrNull()) }
                 composable("coach/today") { SuggestionScreen(vm, nav) }
+                composable("coach/compare/{id}") { b -> CompareScreen(vm, nav, b.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
                 composable("coach/weeks") { WeeksScreen(vm, nav) }
                 composable("coach/import") { ImportHistoryScreen(vm, onBack = { nav.popBackStack() }, onImported = {}) }
                 composable("health/activity/{id}") { b -> ActivitySummaryScreen(nav, b.arguments?.getString("id")?.toLongOrNull() ?: 0L) }

@@ -23,6 +23,7 @@ import it.kore.training.data.OneOff
 import it.kore.training.data.RxOverride
 import it.kore.training.data.Calc
 import it.kore.training.data.Category
+import it.kore.training.data.DropLog
 import it.kore.training.data.Exercises
 import it.kore.training.data.Profile
 import it.kore.training.data.Program
@@ -183,7 +184,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val e = s.exercises.getOrNull(ei) ?: return false
         val set = e.sets.getOrNull(si) ?: return false
         val nowDone = !set.done
-        updateSet(ei, si, set.copy(done = nowDone))
+        updateSet(ei, si, set.copy(done = nowDone, doneAt = if (nowDone) System.currentTimeMillis() else null))
         if (nowDone) {
             val isLast = e.sets.drop(si + 1).none { !it.done }
             val rest = if (set.type == SetType.WARMUP) 60 else e.restSec
@@ -203,11 +204,24 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         e.copy(sets = e.sets.filterIndexed { i, _ -> i != si })
     }
 
+    fun addDrop(ei: Int, si: Int, drop: DropLog) = updateExercise(ei) { e ->
+        e.copy(sets = e.sets.mapIndexed { i, x -> if (i == si) x.copy(drops = x.drops + drop) else x })
+    }
+
+    fun removeDrop(ei: Int, si: Int, di: Int) = updateExercise(ei) { e ->
+        e.copy(sets = e.sets.mapIndexed { i, x -> if (i == si) x.copy(drops = x.drops.filterIndexed { k, _ -> k != di }) else x })
+    }
+
+    /** L'utente porta l'obiettivo confermato nelle serie ancora da fare. */
+    fun useGoal(ei: Int, kg: Double, reps: Int) = updateExercise(ei) { e ->
+        e.copy(sets = e.sets.map { if (it.type == SetType.WORK && !it.done) it.copy(weight = kg, reps = reps) else it })
+    }
+
     fun swapInSession(ei: Int, exerciseId: String, permanent: Boolean) {
         val slot = data.value.active?.exercises?.getOrNull(ei)?.slotKey
         updateExercise(ei) { e ->
             e.copy(exerciseId = exerciseId, sets = e.sets.filter { it.type != SetType.WARMUP }
-                .map { it.copy(weight = 0.0, done = false) })
+                .map { it.copy(weight = 0.0, done = false, doneAt = null, drops = emptyList()) })
         }
         if (permanent && slot != null) setSwap(slot, exerciseId)
     }

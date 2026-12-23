@@ -52,6 +52,11 @@ class CoachRepository(context: Context, private val repo: Repository) {
         s.copy(diary = (if (c.isEmpty) rest else rest + c).sortedBy { it.epochDay })
     }
 
+    // ------------------------------------------------------------------ obiettivi
+
+    suspend fun confirmGoal(g: ExerciseGoal): Boolean = edit { s -> s.copy(goals = s.goals.filter { it.exerciseId != g.exerciseId } + g) }
+    suspend fun removeGoal(exerciseId: String): Boolean = edit { s -> s.copy(goals = s.goals.filter { it.exerciseId != exerciseId }) }
+
     // ------------------------------------------------------------------ copie di sicurezza
 
     fun exportAll(): String = CoachBackup.encode(repo.data.value, _store.value)

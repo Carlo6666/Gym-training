@@ -49,7 +49,7 @@ fun WorkoutScreen(vm: AppViewModel, nav: NavHostController) {
     val timer by vm.timer.collectAsState()
     val session = data.active
     if (session == null) {
-        LaunchedEffect(Unit) { nav.goTab("home") }
+        LaunchedEffect(Unit) { if (nav.currentDestination?.route == "workout") nav.goTab("home") }
         return
     }
 
@@ -155,6 +155,7 @@ fun WorkoutScreen(vm: AppViewModel, nav: NavHostController) {
                     vm.setSessionNotes(notes, feeling)
                     vm.finishSession()
                     nav.goTab("home")
+                    nav.navigate("coach/compare/${session.id}")
                 }) { Text("Salva", color = K.Accent, fontWeight = FontWeight.Bold) }
             },
             dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text("Continua") } }
@@ -239,7 +240,6 @@ private fun RestBar(t: it.kore.training.RestTimer, now: Long, vm: AppViewModel) 
 private fun ExerciseCard(vm: AppViewModel, nav: NavHostController, data: AppData, ei: Int, e: SessionExercise, startedAt: Long, onSwap: () -> Unit) {
     val ex = Exercises.get(e.exerciseId)
     val slotCat = Program.templates(data.profile.split).flatMap { it.slots }.firstOrNull { it.key == e.slotKey }?.category ?: ex.category
-    val last = remember(data.history, e.exerciseId) { lastPerformance(data.history, e.exerciseId) }
     val allDone = e.sets.isNotEmpty() && e.sets.all { it.done }
 
     KCard(highlight = !allDone && e.sets.any { it.done }) {
@@ -276,10 +276,7 @@ private fun ExerciseCard(vm: AppViewModel, nav: NavHostController, data: AppData
             Spacer(Modifier.height(6.dp))
             Text(e.note, color = K.Muted, fontSize = 12.sp)
         }
-        last?.let {
-            Spacer(Modifier.height(4.dp))
-            Text("Ultima volta: $it", color = K.Accent2, fontSize = 12.sp)
-        }
+        LiveComparePanel(vm, ei, e, startedAt, data)
         CurrentSetPanel(vm, ei, e)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
@@ -297,12 +294,14 @@ private fun ExerciseCard(vm: AppViewModel, nav: NavHostController, data: AppData
                 SetType.WORK -> { workN++; "$workN" }
             }
             SetRow(ei, si, set, label, onChange = { vm.updateSet(ei, si, it) }, onDone = { vm.toggleDone(ei, si) }, onDelete = { vm.removeSet(ei, si) })
+            DropRows(set) { vm.removeDrop(ei, si, it) }
         }
-        TextButton(onClick = { vm.addSet(ei) }) {
-            Icon(Icons.Filled.Add, null, tint = K.Accent); Spacer(Modifier.width(4.dp)); Text("Aggiungi serie", color = K.Accent)
+        Row {
+            TextButton(onClick = { vm.addSet(ei) }) {
+                Icon(Icons.Filled.Add, null, tint = K.Accent); Spacer(Modifier.width(4.dp)); Text("Aggiungi serie", color = K.Accent)
+            }
+            AddDropButton(e) { si, d -> vm.addDrop(ei, si, d) }
         }
-        val imp = remember(data.history, e, startedAt) { Progression.improvement(data.history, e.exerciseId, e, startedAt) }
-        ImprovementBox(imp)
     }
 }
 
@@ -433,11 +432,4 @@ private fun CellField(value: String, modifier: Modifier, decimal: Boolean = fals
         modifier = modifier.height(40.dp).clip(RoundedCornerShape(10.dp)).background(K.Surface2),
         decorationBox = { inner -> Box(Modifier.fillMaxSize().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) { inner() } }
     )
-}
-
-fun lastPerformance(history: List<Session>, exerciseId: String): String? {
-    val s = history.filter { h -> h.exercises.any { it.exerciseId == exerciseId } }.maxByOrNull { it.startedAt } ?: return null
-    val sets = s.exercises.filter { it.exerciseId == exerciseId }.flatMap { Stats.workSets(it) }
-    if (sets.isEmpty()) return null
-    return sets.joinToString("  ") { "${Calc.fmt(it.weight)}×${it.reps}" }
 }
