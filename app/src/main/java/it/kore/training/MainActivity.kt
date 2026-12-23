@@ -75,6 +75,11 @@ import it.kore.training.ui.screens.HealthDashboardScreen
 import it.kore.training.ui.screens.HealthDevicesScreen
 import it.kore.training.ui.screens.HealthSettingsScreen
 import it.kore.training.health.HealthHub
+import it.kore.training.ui.screens.CoachScreen
+import it.kore.training.ui.screens.DiaryScreen
+import it.kore.training.ui.screens.ImportHistoryScreen
+import it.kore.training.ui.screens.SuggestionScreen
+import it.kore.training.ui.screens.WeeksScreen
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
@@ -190,6 +195,11 @@ fun KoreApp(vm: AppViewModel = viewModel()) {
                 composable("health/settings") { HealthSettingsScreen(nav) }
                 composable("health/devices") { HealthDevicesScreen(nav) }
                 composable("health/activity") { ActivityRecordScreen(nav) }
+                composable("coach") { CoachScreen(vm, nav) }
+                composable("coach/diary/{day}") { b -> DiaryScreen(vm, nav, b.arguments?.getString("day")?.toLongOrNull()) }
+                composable("coach/today") { SuggestionScreen(vm, nav) }
+                composable("coach/weeks") { WeeksScreen(vm, nav) }
+                composable("coach/import") { ImportHistoryScreen(vm, onBack = { nav.popBackStack() }, onImported = {}) }
                 composable("health/activity/{id}") { b -> ActivitySummaryScreen(nav, b.arguments?.getString("id")?.toLongOrNull() ?: 0L) }
             }
         }

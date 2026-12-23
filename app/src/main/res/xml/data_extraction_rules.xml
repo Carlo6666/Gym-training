@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+. Everything is backed up / transferred as before, EXCEPT the KORE Health file. -->
+<!-- Android 12+. Everything is backed up / transferred as before, EXCEPT the KORE Health and Personal Coach files. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="kore_health.json" />
         <exclude domain="file" path="kore_health.json.tmp" />
+        <exclude domain="file" path="kore_coach.json" />
+        <exclude domain="file" path="kore_coach.json.tmp" />
+        <exclude domain="file" path="kore_backups/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="kore_health.json" />
         <exclude domain="file" path="kore_health.json.tmp" />
+        <exclude domain="file" path="kore_coach.json" />
+        <exclude domain="file" path="kore_coach.json.tmp" />
+        <exclude domain="file" path="kore_backups/" />
     </device-transfer>
 </data-extraction-rules>

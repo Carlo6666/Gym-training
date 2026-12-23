@@ -127,22 +127,6 @@ fun ProfileScreen(vm: AppViewModel, nav: NavHostController) {
     val ctx = LocalContext.current
     var confirmReset by remember { mutableStateOf(false) }
 
-    val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) {
-            runCatching {
-                ctx.contentResolver.openOutputStream(uri)?.use { it.write(vm.repo.exportJson().toByteArray()) }
-            }.onSuccess { Toast.makeText(ctx, "Backup salvato", Toast.LENGTH_SHORT).show() }
-                .onFailure { Toast.makeText(ctx, "Errore nel salvataggio", Toast.LENGTH_SHORT).show() }
-        }
-    }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            val text = runCatching { ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }.getOrNull()
-            val ok = text != null && vm.repo.importJson(text)
-            Toast.makeText(ctx, if (ok) "Backup ripristinato" else "File non valido", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Text("Profilo", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
         key(data.profile) {
@@ -166,12 +150,9 @@ fun ProfileScreen(vm: AppViewModel, nav: NavHostController) {
             }
             SectionTitle("Backup dei dati")
             KCard {
-                Text("Tutti i dati restano sul telefono. Esporta un backup per non perderli cambiando dispositivo.", color = K.Muted, fontSize = 13.sp)
+                Text("Tutti i dati restano sul telefono. Qui esporti una copia, importi uno storico senza perdere nulla e ripristini le copie di sicurezza.", color = K.Muted, fontSize = 13.sp)
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { exporter.launch("kore-backup.json") }, Modifier.weight(1f)) { Text("Esporta", color = K.Accent) }
-                    OutlinedButton(onClick = { importer.launch(arrayOf("application/json", "*/*")) }, Modifier.weight(1f)) { Text("Importa", color = K.Accent) }
-                }
+                OutlinedButton(onClick = { nav.navigate("coach/import") }, Modifier.fillMaxWidth()) { Text("Apri storico e copie", color = K.Accent) }
             }
             SectionTitle("Zona pericolosa")
             OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) { Text("Ricomincia il programma dalla fase 1", color = K.Bad) }

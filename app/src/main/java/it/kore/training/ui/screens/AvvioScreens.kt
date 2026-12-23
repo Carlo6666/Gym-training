@@ -1,9 +1,6 @@
 package it.kore.training.ui.screens
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -132,13 +129,12 @@ fun OnboardingFlow(vm: AppViewModel, onDone: () -> Unit) {
     val s = remember { ObState(data.profile) }
     var step by rememberSaveable { mutableIntStateOf(0) }
     BackHandler(enabled = step > 0) { step = if (step == 10) 9 else step - 1 }
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            val text = runCatching { ctx.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } }.getOrNull()
-            val ok = text != null && vm.repo.importJson(text)
-            Toast.makeText(ctx, if (ok) "Backup ripristinato" else "File non valido", Toast.LENGTH_SHORT).show()
-            if (ok && vm.data.value.profile.onboarded) onDone()
-        }
+    var importing by rememberSaveable { mutableStateOf(false) }
+    if (importing) {
+        val close = { if (vm.data.value.profile.onboarded) onDone() else importing = false }
+        BackHandler { close() }
+        ImportHistoryScreen(vm, onBack = { close() }, onImported = { close() })
+        return
     }
     fun finish() {
         val p = data.profile
@@ -172,7 +168,7 @@ fun OnboardingFlow(vm: AppViewModel, onDone: () -> Unit) {
                 7 -> AboutYou(s)
                 8 -> Weekly()
                 9 -> HowToStart(onPlan = { finish() }, onImport = { step = 10 })
-                10 -> ImportPlan(onBackup = { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }, onAuto = { finish() })
+                10 -> ImportPlan(onBackup = { importing = true }, onAuto = { finish() })
             }
         }
         if (step != 9 && step != 10) Column(
@@ -182,7 +178,7 @@ fun OnboardingFlow(vm: AppViewModel, onDone: () -> Unit) {
         ) {
             when (step) {
                 0 -> { Cta("Iniziamo") { step = 1 }
-                    TextButton(onClick = { importer.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text("Ho già un backup di KORE", color = K.Text, fontWeight = FontWeight.Bold) } }
+                    TextButton(onClick = { importing = true }) { Text("Ho già un backup di KORE", color = K.Text, fontWeight = FontWeight.Bold) } }
                 3 -> Cta("Avanti", enabled = s.days.size >= 3) { step = 4 }
                 5 -> Cta(if (s.focus.isEmpty()) "Allena tutto in modo uniforme" else "Avanti") { step = 6 }
                 7 -> { Cta("Avanti") { step = 8 }

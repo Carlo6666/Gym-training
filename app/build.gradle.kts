@@ -16,7 +16,11 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "1.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    // i test su emulatore girano sulla candidata, non sulla versione stabile
+    testBuildType = "coach"
 
     signingConfigs {
         getByName("debug") {
@@ -29,6 +33,14 @@ android {
     }
 
     buildTypes {
+        // Candidata "Personal Coach": app separata (id diverso), si installa accanto alla stabile e non ne tocca i dati
+        create("coach") {
+            initWith(getByName("debug"))
+            isDebuggable = false
+            applicationIdSuffix = ".coach"
+            versionNameSuffix = "-coach-candidata"
+            matchingFallbacks += listOf("release", "debug")
+        }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("debug")
@@ -41,6 +53,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    sourceSets {
+        getByName("test").java.srcDir("src/sharedTest/java")
+        getByName("androidTest").java.srcDir("src/sharedTest/java")
+    }
 }
 
 dependencies {
@@ -62,4 +78,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
 }

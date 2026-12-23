@@ -1,0 +1,93 @@
+# Candidata Personal Coach: compila e prova. Non pubblica nulla (nessuna release, nessuna pagina).
+name: Candidata Personal Coach
+
+on:
+  push:
+    branches: [ coach-offline-candidata ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coach-candidata
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test logici (candidata e versione stabile)
+        run: ./gradlew testCoachUnitTest testDebugUnitTest --stacktrace
+      - name: Compila
+        run: ./gradlew assembleCoach assembleCoachAndroidTest --stacktrace
+      - name: Privacy (niente INTERNET, app separata, niente backup cloud)
+        run: |
+          A=$(ls $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1)
+          APK=app/build/outputs/apk/coach/app-coach.apk
+          $A dump badging $APK > badging.txt
+          grep -E "^package|^application-label:|uses-permission" badging.txt
+          grep -q "name='it.kore.training.coach'" badging.txt
+          ! grep -q "android.permission.INTERNET" badging.txt
+          $A dump xmltree --file AndroidManifest.xml $APK | grep allowBackup | grep -q "=false"
+          cp $APK KORE-Coach-candidata.apk
+          cp app/build/outputs/apk/androidTest/coach/app-coach-androidTest.apk test.apk
+          sha256sum KORE-Coach-candidata.apk
+          for f in app/build/test-results/test*UnitTest/*.xml; do grep -o '<testsuite [^>]*' "$f" | grep -oE '(name|tests|failures|errors)="[^"]*"' | tr '\n' ' '; echo; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KORE-Coach-candidata
+          path: |
+            KORE-Coach-candidata.apk
+            test.apk
+
+  android:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [ 28, 35 ]
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: KORE-Coach-candidata }
+      - name: Emulatore Android ${{ matrix.api }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | sort -V | tail -1)
+          IMG="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          (yes || true) | $S/sdkmanager --licenses > /dev/null
+          $S/sdkmanager "emulator" "platform-tools" "$IMG" > /dev/null
+          echo no | $S/avdmanager create avd -n kore -k "$IMG" -d pixel_6
+          nohup $ANDROID_HOME/emulator/emulator -avd kore -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emu.log 2>&1 &
+          timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+          sleep 15
+          adb shell input keyevent 82
+      - name: Prove con dati inventati
+        run: |
+          set -o pipefail
+          P=it.kore.training.coach
+          adb install -g KORE-Coach-candidata.apk && adb install -g test.apk
+          run() { adb shell am instrument -w -e class it.kore.training.$1 $P.test/androidx.test.runner.AndroidJUnitRunner | tee out-$1.txt; grep -q "^OK (" out-$1.txt; }
+          R=0
+          run CoachDeviceTest || R=1
+          adb shell pm clear $P
+          for p in POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p 2>/dev/null || true; done
+          run CoachFlowTest || R=1
+          adb pull /sdcard/Android/data/$P/files schermate || true
+          adb shell am force-stop $P
+          run CoachAfterRestartTest || R=1
+          adb logcat -d -t 400 "*:E" > logcat.txt || true
+          exit $R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prove-android-${{ matrix.api }}
+          path: |
+            out-*.txt
+            schermate
+            logcat.txt

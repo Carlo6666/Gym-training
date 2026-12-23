@@ -34,6 +34,7 @@ import it.kore.training.data.SetLog
 import it.kore.training.data.SetType
 import it.kore.training.data.Stats
 import it.kore.training.data.Technique
+import it.kore.training.data.coach.CoachRepository
 import it.kore.training.voice.Trainer
 import it.kore.training.voice.VoiceCoach
 import it.kore.training.voice.VoiceCommand
@@ -61,6 +62,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     val repo = Repository(app)
     val data: StateFlow<AppData> = repo.data
+    val coach = CoachRepository(app, repo)
+    val coachUi = CoachController(app, coach, viewModelScope)
 
     private val _timer = MutableStateFlow<RestTimer?>(null)
     val timer: StateFlow<RestTimer?> = _timer

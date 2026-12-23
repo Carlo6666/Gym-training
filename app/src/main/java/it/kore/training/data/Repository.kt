@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import java.io.File
 
@@ -25,30 +26,41 @@ class Repository(context: Context) {
     private fun load(): AppData = try {
         if (file.exists()) json.decodeFromString(AppData.serializer(), file.readText()) else AppData()
     } catch (e: Exception) {
+        // file illeggibile: se ne tiene una copia, altrimenti il prossimo salvataggio lo cancellerebbe
+        SafeFile.quarantine(file)
         AppData()
     }
 
     fun update(transform: (AppData) -> AppData) {
         synchronized(this) { _data.value = transform(_data.value) }
-        val snapshot = _data.value
         scope.launch {
-            mutex.withLock {
-                val tmp = File(file.parentFile, file.name + ".tmp")
-                tmp.writeText(json.encodeToString(AppData.serializer(), snapshot))
-                tmp.renameTo(file)
+            // lo stato si legge dentro il lock: una scrittura in ritardo non può riportare dati vecchi
+            mutex.withLock { runCatching { write(_data.value) } }
+        }
+    }
+
+    private fun write(d: AppData) = SafeFile.writeAtomic(file, json.encodeToString(AppData.serializer(), d))
+
+    /** Come [update], ma aspetta la scrittura su disco. False (e dati di prima) se non riesce. */
+    suspend fun updateNow(transform: (AppData) -> AppData): Boolean = withContext(Dispatchers.IO) {
+        mutex.withLock {
+            val (before, after) = synchronized(this@Repository) {
+                val old = _data.value
+                val new = transform(old)
+                _data.value = new
+                old to new
+            }
+            try {
+                write(_data.value)
+                true
+            } catch (e: Exception) {
+                synchronized(this@Repository) { if (_data.value === after) _data.value = before }
+                false
             }
         }
     }
 
     fun exportJson(): String = json.encodeToString(AppData.serializer(), _data.value)
-
-    fun importJson(text: String): Boolean = try {
-        val d = json.decodeFromString(AppData.serializer(), text)
-        update { d }
-        true
-    } catch (e: Exception) {
-        false
-    }
 
     companion object {
         val json = Json {
