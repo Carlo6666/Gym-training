@@ -22,6 +22,7 @@ import it.kore.training.AppViewModel
 import it.kore.training.data.*
 import it.kore.training.data.coach.*
 import it.kore.training.ui.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 private fun verdictColor(v: Verdict) = when (v) { Verdict.PROGRESSO -> K.Good; Verdict.REGRESSIONE -> K.Bad; Verdict.STABILE -> K.Accent; Verdict.ND -> K.Muted }
@@ -183,9 +184,9 @@ fun CompareScreen(vm: AppViewModel, nav: NavHostController, id: Long) {
                             val on = Compare.activeGoal(store, data.history, exId)
                             if (on != null) {
                                 Text("Obiettivo confermato: ${on.text}", color = K.Accent, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
-                                TextButton(onClick = { scope.launch { vm.coach.removeGoal(exId) } }) { Text("Togli obiettivo", color = K.Text) }
+                                TextButton(onClick = { scope.launch(Dispatchers.Main) { vm.coach.removeGoal(exId) } }) { Text("Togli obiettivo", color = K.Text) }
                             } else OutlinedButton(onClick = {
-                                scope.launch {
+                                scope.launch(Dispatchers.Main) {
                                     val ok = vm.coach.confirmGoal(g.copy(createdAt = System.currentTimeMillis()))
                                     Toast.makeText(ctx, if (ok) "Obiettivo salvato" else "Non salvato, riprova", Toast.LENGTH_SHORT).show()
                                 }

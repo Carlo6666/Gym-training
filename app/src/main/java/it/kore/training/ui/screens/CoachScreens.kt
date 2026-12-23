@@ -179,7 +179,7 @@ fun DiaryScreen(vm: AppViewModel, nav: NavHostController, day: Long?) {
         OutlinedTextField(notes, { notes = it }, label = { Text("Note") }, minLines = 3, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(16.dp))
         GradientButton("Salva diario", enabled = !sleepBad && !walkBad && !rirBad) {
-            scope.launch {
+            scope.launch(Dispatchers.Main) {
                 val ok = vm.coach.saveEntry(
                     DiaryEntry(
                         d, sleepHours = sleep.toDoubleOrNull(), energy = energy, stress = stress, mood = mood, walkMinutes = walk.toIntOrNull(),
@@ -216,7 +216,7 @@ fun SuggestionScreen(vm: AppViewModel, nav: NavHostController) {
                 Text("Adattamento attivo: ${applied.title}", fontWeight = FontWeight.Bold)
                 Note("Vale solo per la prossima seduta di quel giorno. Il programma non cambia.")
                 OutlinedButton(onClick = {
-                    scope.launch {
+                    scope.launch(Dispatchers.Main) {
                         val ok = vm.coach.undo(applied)
                         Toast.makeText(ctx, if (ok) "Adattamento annullato" else "Non si può più annullare", Toast.LENGTH_SHORT).show()
                     }
@@ -253,7 +253,7 @@ fun SuggestionScreen(vm: AppViewModel, nav: NavHostController) {
             else {
                 GradientButton("Applica solo a questa seduta") { ask = true }
                 if (declined) Note("Hai scelto di non applicarlo. Puoi ancora cambiare idea.")
-                else TextButton(onClick = { scope.launch { vm.coach.decline(s, today) } }, modifier = Modifier.fillMaxWidth()) { Text("Non applicare", color = K.Text) }
+                else TextButton(onClick = { scope.launch(Dispatchers.Main) { vm.coach.decline(s, today) } }, modifier = Modifier.fillMaxWidth()) { Text("Non applicare", color = K.Text) }
             }
         }
         Note(NO_DIAGNOSIS)
@@ -269,7 +269,7 @@ fun SuggestionScreen(vm: AppViewModel, nav: NavHostController) {
         confirmButton = {
             TextButton(onClick = {
                 ask = false
-                scope.launch { if (!vm.coach.accept(s, today)) Toast.makeText(ctx, "Non applicato, riprova", Toast.LENGTH_SHORT).show() }
+                scope.launch(Dispatchers.Main) { if (!vm.coach.accept(s, today)) Toast.makeText(ctx, "Non applicato, riprova", Toast.LENGTH_SHORT).show() }
             }) { Text("Conferma", color = K.Accent) }
         },
         dismissButton = { TextButton(onClick = { ask = false }) { Text("Indietro", color = K.Text) } }
@@ -338,7 +338,7 @@ fun ImportHistoryScreen(vm: AppViewModel, onBack: () -> Unit, onImported: () -> 
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) ui.open(uri) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) scope.launch {
+        if (uri != null) scope.launch(Dispatchers.Main) {
             val ok = withContext(Dispatchers.IO) {
                 runCatching { ctx.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(vm.coach.exportAll().toByteArray()) } }.isSuccess
             }
